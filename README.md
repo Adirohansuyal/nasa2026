@@ -170,6 +170,22 @@ EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional me
 
 The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
 
+### Physics-Guided Validation and Noise Filtering of NASA Satellite Observations
+
+#### From relaxed observations to physically consistent Earth-system data
+
+![EARTHPULSE-X physics-guided NASA data validation workflow](<images/EARTHPULSE-X_ Physics-Guided NASA Data Validation.png>)
+
+The physics-guided validation framework assesses NASA satellite observations using variable-specific physical and environmental constraints. These include radiative-transfer plausibility for LST, reflectance constraints for NDVI, and hydrological consistency between SMAP soil moisture and GPM precipitation. In the pixel-wise workflow shown, observations that satisfy the applicable checks are retained for analysis, while suspect or unavailable values are flagged for exclusion. This helps distinguish usable observations from missing or questionable data before downstream spatiotemporal analysis.
+
+The workflow moves from relaxed observations through physical checks and a pixel-wise retain-or-flag decision to a dataset for further analysis. In the Earth Observation page, **Strict** and **Relaxed** maps compare the source product's quality masks. The broader physics engine also reports plausibility, seasonal, cross-sensor, uncertainty, and strict-versus-relaxed sensitivity diagnostics; these diagnostics should not be confused with the map's source-quality mask.
+
+#### Badrinath Case Study: Assessing Atmospheric Effects on Satellite Data Reliability
+
+![Badrinath satellite data validation case study](<images/Badrinath Satellite Data Validation Infographic.png>)
+
+Badrinath provides a Himalayan case study for examining how local atmospheric conditions may affect satellite observations. During the tourist season, vehicle activity and associated emissions may contribute to aerosols or haze. These particles can scatter or absorb radiation and may influence satellite-derived LST and vegetation reflectance (NDVI). Physics-guided checks can flag observations that conflict with relevant physical constraints, helping assess data reliability in this complex environment. The case study illustrates a possible source of measurement uncertainty; it does not by itself establish that tourism caused a specific observed change.
+
 ---
 
 ## 📸 Project Screenshots
