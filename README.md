@@ -55,22 +55,70 @@
 
 ## What is EARTHPULSE-X?
 
-EARTHPULSE-X is a **physics-aware, uncertainty-guided Earth system intelligence platform** that answers NASA's four core challenge questions using a decade of real satellite data over Uttarakhand, India.
+**EARTHPULSE-X is a research-oriented Earth-observation analysis platform built for NASA Space Apps Challenge 2026: “Be an Earth System Trend Detective.”** It brings satellite-derived environmental records, spatial analysis, statistical trend tests, physical plausibility checks, and evidence-grounded explanations into one workflow focused on Uttarakhand, India.
 
-| NASA Question | EARTHPULSE-X Answer |
+The project turns the challenge into four testable questions. It identifies the direction and magnitude of observed change, maps where that change occurs, evaluates whether the temporal evidence is statistically distinguishable from variability, and communicates uncertainty alongside results. The analysis reports associations and trends in the available observations; it does not infer causation from correlation alone.
+
+| Challenge question | EARTHPULSE-X analysis |
 |:---|:---|
-| **WHAT** is changing? | LST declining (−0.173 K/yr) · NDVI rising (+0.00314/yr) |
-| **WHERE** is it changing? | Pixel-level choropleth maps across all 13 Uttarakhand districts |
-| **HOW MUCH** is changing? | Autocorrelation-corrected Sen's slope per variable |
-| **Is it significant?** | Modified Mann-Kendall + FDR correction — not naive p-values |
+| **What is changing?** | Estimates trends in land-surface temperature (LST), vegetation greenness (NDVI), soil moisture, and precipitation. In the current study summary, LST decreases by **0.173 K/year** and NDVI increases by **0.00314/year**. |
+| **Where is it changing?** | Maps spatial patterns at pixel and district scales across Uttarakhand's 13 districts, allowing state-wide summaries to be inspected in geographic context. |
+| **How much is it changing?** | Reports robust Sen-slope estimates and their units, with temporal and spatial summaries that retain the scale of each variable. |
+| **How strong is the evidence?** | Uses autocorrelation-aware Modified Mann–Kendall tests and Benjamini–Hochberg false-discovery-rate (FDR) correction for families of tests. Statistical significance is interpreted with data coverage, quality, and physical consistency. |
 
-> **Study Region:** Uttarakhand, India — 13 districts, Himalayas to foothills  
-> **Time Period:** April 2015 – September 2025 (126 months)  
-> **Spatial Resolution:** ~9 km × 9 km pixels · 50,449+ pixel-level records
+**Study domain:** Uttarakhand, India, spanning Himalayan terrain and lower-elevation foothills. **Temporal coverage:** April 2015–September 2025 (126 monthly time steps). **Analysis grid:** approximately 9 km × 9 km, with more than 50,449 pixel-level records. Native source products have different resolutions; the analysis grid is a harmonized scale and should not be mistaken for each sensor's native resolution.
+
+These headline trends are estimates for this study period and processing pipeline, not universal forecasts or causal claims. Their interpretation depends on temporal coverage, product quality, spatial aggregation, model assumptions, and multiple-testing control. The methods and diagnostic views below are intended to make those choices inspectable.
 
 ---
 
-## 📸 Screenshots
+## 🧠 The UG-ESI Framework
+
+**UG-ESI (Uncertainty-Guided Earth System Intelligence)** is EARTHPULSE-X's analysis framework for connecting data selection, trend estimation, relationship screening, and explanation while keeping uncertainty visible. Its four stages are:
+
+| Stage | Method | Research role |
+|:---|:---|:---|
+| **1. Adaptive variable selection** | Two-pass greedy scoring of coverage, variability, trend characteristics, and objective relevance, with a redundancy penalty. | Selects informative signals without ranking them by statistical significance, reducing selection bias in downstream inference. |
+| **2. Multi-scale trend intelligence** | OLS summaries, Mann–Kendall and Modified Mann–Kendall tests, Sen's slope, CUSUM change-point analysis, and FDR correction. | Separates estimated trend magnitude from evidence strength and examines temporal structure at more than one scale. |
+| **3. Uncertainty-guided interaction graph** | Pairwise Spearman associations, FDR-adjusted significance, composite confidence, and partial-correlation diagnostics. | Screens for relationships while flagging edges that weaken after controlling for other measured signals; edges are associations, not proof of causation. |
+| **4. Evidence-grounded AI reasoning** | Statistical outputs are passed as structured JSON context and explanations are constrained by explicit rules. | Uses language models to explain computed evidence; statistical routines, rather than the model, establish numerical results. |
+
+Together, these stages form an auditable workflow: choose signals, quantify change, inspect relationships, then communicate findings with their limits. The framework supports investigation; it does not remove uncertainty inherent in remote sensing or observational analysis.
+
+---
+
+## 🛰️ Data Sources
+
+| Mission | Instrument / product family | Variable used | Native product scale (approx.) |
+|:---|:---|:---|:---|
+| **Terra / Aqua** | MODIS | 🌡️ Land-surface temperature (LST, K) | ~1 km |
+| **Terra / Aqua** | MODIS | 🌿 Vegetation index (NDVI, 0–1) | ~500 m |
+| **SMAP** | L-band passive microwave | 💧 Soil moisture, AM and PM (m³/m³) | ~9 km |
+| **GPM** | Multi-satellite precipitation observations | 🌧️ Monthly precipitation (mm) | ~10 km |
+
+The project harmonizes the selected observations to monthly NetCDF grids in the EPSG:6933 equal-area projection, then derives district summaries using Uttarakhand boundary polygons. This common analysis grid supports comparison across products; resampling does not increase the native spatial detail of a source product. Quality screening and valid-observation coverage remain relevant to every derived estimate.
+
+---
+
+## Overview Page — Live Satellite Orbit Tracker
+
+The Overview combines current Terra, Aqua, and SMAP positions and ground tracks with an observer location, satellite summaries, and the next pass above a 10° elevation threshold. The pass card reports local start time, peak elevation, duration, and countdown.
+
+![EARTHPULSE-X Overview satellite tracker](<images/Screenshot 2026-11-29 at 9.48.57 AM.png>)
+
+### How tracking works
+
+The app propagates the bundled CelesTrak orbital elements with **SGP4 in the browser** (`assets/satellite_orbits.js` and the satellite propagation library). It then converts the propagated positions into map coordinates and computes observer elevation over time to find pass windows. The displayed orbit and pass values are calculated locally; no tracking API returns precomputed positions. Accuracy depends on the element epoch, so the interface shows its source and date.
+
+The following graphic summarizes the mathematical foundations and why speed is useful as a data-quality context parameter:
+
+![Satellite tracking mathematical foundations](<images/Satellite Tracking_ Mathematical Foundations.png>)
+
+Speed can affect sampling time and, for imaging sensors, motion smear relative to exposure time and pixel size. It is a **contextual data-quality parameter**, not a standalone quality score or a correction applied to archived NASA observations. The figure's Keplerian equations explain the orbital mechanics; the live tracker uses SGP4 propagation from the provided orbital elements.
+
+---
+
+## 📸 Project Screenshots
 
 <table>
 <tr>
@@ -104,45 +152,6 @@ EARTHPULSE-X is a **physics-aware, uncertainty-guided Earth system intelligence 
 </table>
 
 ---
-
-## 🧠 The UG-ESI Framework
-
-EARTHPULSE-X introduces **UG-ESI — Uncertainty-Guided Earth System Intelligence**, a 4-contribution methodology built on top of the NASA challenge requirements.
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        UG-ESI ARCHITECTURE                          │
-│                                                                     │
-│  [1] Adaptive Variable Selection                                    │
-│      Two-pass greedy scoring (coverage · variability · trend ·      │
-│      objective relevance) with redundancy penalty                   │
-│               ↓                                                     │
-│  [2] Multi-Scale Trend Intelligence                                 │
-│      OLS · Mann-Kendall · Modified MK (Hamed & Rao 1998) ·         │
-│      Sen's Slope · CUSUM change-points · FDR correction             │
-│               ↓                                                     │
-│  [3] Uncertainty-Guided Interaction Graph                           │
-│      Spearman pairs · FDR-corrected · composite confidence ·        │
-│      partial correlations to flag spurious edges                    │
-│               ↓                                                     │
-│  [4] Evidence-Grounded AI Reasoning                                 │
-│      14 strict rules · actual stats injected as JSON context ·      │
-│      AI explains; statistical engines establish facts               │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 🛰️ Data Sources
-
-| Satellite | Instrument | Variable | Resolution |
-|:---|:---|:---|:---|
-| **Terra / Aqua** | MODIS | 🌡️ Land Surface Temperature (LST, K) | ~1 km |
-| **Terra / Aqua** | MODIS | 🌿 Vegetation Index (NDVI, 0–1) | ~500 m |
-| **SMAP** | L-band passive microwave | 💧 Soil Moisture AM & PM (m³/m³) | ~9 km |
-| **GPM** | Multi-satellite constellation | 🌧️ Monthly Precipitation (mm) | ~10 km |
-
-> All data harmonized to monthly NetCDF grids (EPSG:6933 equal-area projection), then area-averaged to district scale via spatial join with Uttarakhand boundary polygons.
 
 ### Annual Land-Cover Map Frames — Data and Processing Workflow
 
@@ -212,24 +221,6 @@ The source imagery and Dynamic World class probabilities are 10 m. They are aggr
 This is a **screening estimate**, not a validated forest-type map. Dynamic World's **trees** class is not an official forest boundary and does not prove forest recovery, plantation success, or woody biomass increase. Mixed pixels, cloud gaps, seasonal snow, steep slopes, and confusion between grass and shrubs can affect class labels. The 0.60 probability cutoff is a transparent analysis choice, not a locally calibrated accuracy threshold. Validate important locations against higher-resolution imagery, authoritative forest data, or field observations before making management claims.
 
 An earlier export was generated in Earth Engine, but its map-preview layers showed a projection error. The script now sets the source projection before aggregation and uses an explicit equal-area output grid; rerun the updated script and export before relying on the earlier CSV's area estimates.
-
----
-
-## Overview Page — Live Satellite Orbit Tracker
-
-The Overview combines current Terra, Aqua, and SMAP positions and ground tracks with an observer location, satellite summaries, and the next pass above a 10° elevation threshold. The pass card reports local start time, peak elevation, duration, and countdown.
-
-![EARTHPULSE-X Overview satellite tracker](<images/Screenshot 2026-11-29 at 9.48.57 AM.png>)
-
-### How tracking works
-
-The app propagates the bundled CelesTrak orbital elements with **SGP4 in the browser** (`assets/satellite_orbits.js` and the satellite propagation library). It then converts the propagated positions into map coordinates and computes observer elevation over time to find pass windows. The displayed orbit and pass values are calculated locally; no tracking API returns precomputed positions. Accuracy depends on the element epoch, so the interface shows its source and date.
-
-The following graphic summarizes the mathematical foundations and why speed is useful as a data-quality context parameter:
-
-![Satellite tracking mathematical foundations](<images/Satellite Tracking_ Mathematical Foundations.png>)
-
-Speed can affect sampling time and, for imaging sensors, motion smear relative to exposure time and pixel size. It is a **contextual data-quality parameter**, not a standalone quality score or a correction applied to archived NASA observations. The figure's Keplerian equations explain the orbital mechanics; the live tracker uses SGP4 propagation from the provided orbital elements.
 
 ---
 
