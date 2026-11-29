@@ -162,13 +162,13 @@ Across signals, the page supports a consistent spatial comparison without implyi
 
 EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional means to estimate the direction and rate of long-term change in MODIS LST, NDVI, SMAP soil moisture, and GPM IMERG precipitation across Uttarakhand. The Earth Observation page pairs the selected-month regional-mean signal with the full time-series trend, making short-term movement and longer-term patterns visible together. Sen’s slope is also shown as a robust trend comparison.
 
-#### Observation Validity Map
+![Generalised Earth-system trend analysis workflow](<images/Generalised Earth-System Trend Analysis Flowchart.png>)
+
+### Observation Validity Map
 
 ![Observation Validity Map infographic](<images/Observation Validity Map Infographic.png>)
 
 The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
-
-![Generalised Earth-system trend analysis workflow](<images/Generalised Earth-System Trend Analysis Flowchart.png>)
 
 ---
 
