@@ -118,6 +118,48 @@ Speed can affect sampling time and, for imaging sensors, motion smear relative t
 
 ---
 
+## Uttarakhand Observation — Multi-Sensor Data and Map Processing
+
+The Uttarakhand Observation page is the regional data-inspection view. It lets a user choose an environmental signal and month, inspect its spatial pattern over the state, compare valid-pixel coverage and quality-screening options, and review regional or district summaries. The map combines a gridded observation layer with Uttarakhand's state and district boundaries. The boundaries provide geographic context; the raster cells carry the measured or derived signal values.
+
+### Data provenance
+
+The analysis uses NASA mission products distributed through the relevant NASA data archives. Product families, instruments, and native scales differ, so each signal needs its own conversion and quality interpretation before it can be compared on a common grid.
+
+| Signal | Source and measurement | Temporal input used in the analysis | Product reference |
+|:---|:---|:---|:---|
+| **LST** | Terra MODIS land-surface temperature, daytime or nighttime layer as selected by the source series | 8-day composites aggregated to monthly values | [NASA/USGS LP DAAC MOD11A2 product documentation](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) |
+| **NDVI** | MODIS vegetation-index products from Terra/Aqua; normalized difference vegetation index | Composite observations aggregated to monthly values | [Terra MOD13A1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13A1) · [Aqua MYD13A1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MYD13A1) |
+| **SMAP AM / PM** | L-band passive microwave retrievals of near-surface soil moisture | Morning and evening retrieval streams summarized monthly | [NASA NSIDC DAAC SMAP data products](https://nsidc.org/data/smap/data) |
+| **GPM precipitation** | Integrated Multi-satellitE Retrievals for GPM (IMERG), combining satellite precipitation estimates | Monthly precipitation accumulation | [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg) |
+
+The cited pages describe the mission product families and their native sampling. Exact collection/version, band, temporal window, and quality policy should be recorded with each exported dataset, because these can differ between product versions and analysis runs. The common 9 km grid is a harmonized analysis scale; it does not give finer information than the source product contains.
+
+### LST example: from MODIS observations to a regional map and trend
+
+![Uttarakhand land-surface temperature map visualization](assets/how-much-changing-map.png)
+
+The map shows a spatial LST surface overlaid with district boundaries. Color communicates the value range of the selected layer; the boundary lines help compare spatial patterns across administrative units. The map is not a ground-station surface, and a displayed color difference should be interpreted alongside valid-pixel coverage and the selected date or summary period.
+
+![MODIS-based LST processing workflow for Uttarakhand](<images/MODIS LST Workflow for Uttarakhand.png>)
+
+The LST workflow proceeds as follows:
+
+1. **Acquire and subset the observations.** Use Terra MODIS 8-day LST composites covering Uttarakhand and the study period. The MOD11A2 family provides an 8-day, nominal 1 km grid. Its encoded LST values use a scale factor of 0.02 K; convert valid digital values to Kelvin before aggregation. The corresponding Celsius value, when needed for display, is $T_{°C}=T_K-273.15$. Apply fill-value handling and the chosen quality/validity screen before computing summaries. [MOD11A2 product details](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) · [MODIS LST user guide](https://modis-land.gsfc.nasa.gov/pdf/MOD11_User_Guide_V61.pdf)
+2. **Aggregate in time.** Group valid 8-day observations by calendar month and calculate the monthly pixel value using the selected aggregation statistic (the workflow figure illustrates a monthly mean). Retain missing values as missing; do not treat them as zero. Monthly coverage can vary with clouds, retrieval quality, and the number of valid composite observations.
+3. **Align and aggregate in space.** Reproject the raster to the analysis coordinate system (EPSG:6933), clip it to the Uttarakhand boundary, and aggregate the nominal 1 km cells to the approximately 9 km analysis grid. This supports comparison with coarser products such as SMAP while reducing spatial detail; it is aggregation, not downscaling.
+4. **Derive display and summary layers.** Calculate pixel-level descriptive statistics (mean, minimum, maximum, standard deviation, and valid-observation count) for the selected time window. If a normalized color scale is used, Min–Max scaling maps the selected layer's range to 0–1 for visualization; the normalized color index is not a temperature in Kelvin and should not replace the physical-value series in analysis.
+5. **Estimate temporal change.** For each grid cell with sufficient valid monthly observations, fit an OLS model $T_t=\beta_0+\beta_1t+\epsilon_t$. The slope $\beta_1$ expresses the fitted rate of change per unit time. Map the slope to show spatial variation in the estimated trend; report it with coverage and statistical diagnostics before describing a region as warming or cooling.
+6. **Overlay geographic boundaries.** Draw state and district outlines over the georeferenced raster after both layers are aligned to the same map coordinate system. Raster values remain attached to cells; the administrative boundaries are vector overlays for orientation and district-level comparison.
+
+### Applying the workflow to the other signals
+
+The same broad sequence—quality-aware input selection, temporal aggregation, reprojection, common-grid alignment, spatial summaries, map rendering, and time-series analysis—is used for NDVI, SMAP soil moisture, and GPM precipitation. Their science-specific handling differs: NDVI uses vegetation-index scale and quality information; SMAP retains distinct morning/evening soil-moisture observations and retrieval flags; GPM precipitation is accumulated over the month using its precipitation units and product conventions. The MODIS LST scale factor and temperature conversion apply **only to the relevant MODIS LST band**. Product-specific masks, units, and valid-observation counts must be preserved rather than assuming one conversion or quality rule works for every sensor.
+
+Across signals, the page supports a consistent spatial comparison without implying identical measurement physics or native resolution. A 9 km cell represents an area summary of available input observations, not a new 9 km measurement from every sensor. Cloud gaps, terrain, retrieval uncertainty, differing overpass times, and spatial aggregation can affect the resulting patterns and trends.
+
+---
+
 ## 📸 Project Screenshots
 
 <table>
