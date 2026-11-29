@@ -400,6 +400,96 @@ Use these links as a starting point for investigation — they tell you *where t
 
 ---
 
+## Overview Page — Live Satellite Orbit Tracker
+
+### What this page presents
+
+The Overview page is the application's live-orbit and pass-forecast view for a selected observer location. It brings together:
+
+- a world map with each tracked satellite's current sub-satellite position and projected ground track;
+- the observer location, coordinates, and controls to use device location or choose a region;
+- the next predicted pass above the configured minimum elevation, including acquisition time, peak elevation, duration, and a local-time countdown;
+- a compact per-satellite summary of orbital speed, altitude, current position, and next-pass time;
+- orbit-element source and update timestamp, so the freshness of the propagation inputs can be assessed.
+
+The map legend distinguishes Terra, Aqua, SMAP, and the observer. Satellite markers indicate propagated positions at the displayed update time; colored lines show the upcoming ground-track segment. A ground track is the path traced by the satellite's sub-satellite point on Earth's surface, not the satellite's full orbit drawn in three-dimensional space. Pass forecasts are calculated for the selected observer and the stated 10° elevation threshold.
+
+### Overview page screenshot
+
+![EARTHPULSE-X Overview page showing satellite ground tracks and the next-pass forecast](assets/overview-orbit-tracker.png)
+
+### Why satellite speed matters to signal quality
+
+![Explanation of satellite speed, sensor exposure, motion smear, and the conceptual motion-quality weight](assets/overview-speed-quality.png)
+
+Orbit speed and sensor exposure affect how an area is sampled. A fast-moving platform spends less time over each ground pixel. During an optical sensor's exposure, that motion can smear the image and affect detail used in land-cover and NDVI measurements. Orbit and viewing geometry also shape revisit timing and usable coverage.
+
+The page communicates the following conceptual relationship:
+
+\[
+\Delta x \approx v_{\mathrm{ground}}\,t_{\mathrm{exposure}},\qquad
+w_{\mathrm{motion}}=\exp\!\left[-\left(\frac{\Delta x}{p}\right)^2\right]
+\]
+
+Here, \(\Delta x\) is approximate ground-distance smear, \(v_{\mathrm{ground}}\) is the platform's speed relative to the ground, \(t_{\mathrm{exposure}}\) is exposure time, and \(p\) is ground-pixel size. The weight illustrates how motion relative to pixel size could reduce confidence. It is a conceptual physics constraint, not a sensor-specific NASA correction, and the tracker’s displayed live orbital speed is not applied directly to archived NASA products.
+
+The broader analysis begins with NASA observations that have broader coverage and relaxed quality screening, then combines product quality flags with physical consistency checks to down-weight noisy or implausible variation and derive stricter signals. The tracker provides context for orbital motion; it does not itself modify the archived observation values.
+
+### Detailed working: orbit propagation and pass prediction
+
+Satellite positions and pass times on this page are produced by local orbital calculations from orbital-element inputs. They are not returned as pre-calculated positions by a tracking API. The element provider and its retrieval are separate from the propagation: when fresh elements are retrieved from a published source, the orbit state, ground track, and observer pass geometry are calculated by the application from those elements. The timestamp and source shown in the interface describe the element set used; they do not mean the source supplied the displayed forecast as a finished answer.
+
+#### 1. Mean motion and semi-major axis
+
+When the input mean motion is expressed as \(N\) orbits per day, its angular rate in radians per second is:
+
+\[
+n=\frac{2\pi N}{86400}
+\]
+
+For a two-body Keplerian orbit, the corresponding semi-major axis is:
+
+\[
+a=\left(\frac{\mu}{n^2}\right)^{1/3}
+\]
+
+where \(a\) is semi-major axis, \(\mu=GM_{\oplus}\) is Earth's standard gravitational parameter, and \(n\) is mean motion in radians per second. This relation follows from Kepler's third law. It assumes a central gravitational field and should be understood as a derived orbital scale, rather than a complete high-precision orbit model.
+
+#### 2. Keplerian orbital speed
+
+For a circular orbit, speed at radius \(R\) from Earth's centre is:
+
+\[
+V=\sqrt{\frac{\mu}{R}}=\sqrt{\frac{GM_{\oplus}}{R}}
+\]
+
+For an elliptical orbit, the more general vis-viva equation is:
+
+\[
+V=\sqrt{\mu\left(\frac{2}{R}-\frac{1}{a}\right)}
+\]
+
+where \(V\) is inertial orbital speed, \(G\) is the gravitational constant, \(M_{\oplus}\) is Earth's mass, \(R\) is instantaneous geocentric distance, and \(a\) is semi-major axis. The circular expression is appropriate only when the circular-orbit approximation is intended. Orbital speed relative to Earth's centre and ground-relative speed are different quantities because Earth rotates and the satellite's motion is projected onto the surface.
+
+#### 3. Propagation, map position, and pass geometry
+
+The orbital elements define the satellite state at an epoch. Propagation advances that state to the requested time; the resulting geocentric state is transformed into an Earth-fixed position for the map. The sub-satellite point supplies the marker and ground-track coordinates. For pass prediction, the satellite's position is compared with the observer position over time to obtain the topocentric elevation angle. A pass is included when the elevation crosses the configured 10° minimum; its maximum elevation, threshold-crossing interval, and local-time start are then summarized. Displayed forecasts therefore depend on the age and accuracy of the input elements, the propagation model, and the observer coordinates.
+
+**Interpretation and limits:** the formulas above describe the mathematical basis for orbital quantities; a two-body Keplerian approximation does not represent every perturbation (for example, atmospheric drag or Earth's non-spherical gravity). Element age affects propagated accuracy. The speed card is an orbital parameter shown for context and for reasoning about sampling/data quality; speed alone is not a data-quality score and is not used as a correction to the project's archived satellite measurements.
+
+### Overview page at a glance
+
+| Display | Meaning |
+|:---|:---|
+| Ground-track map | Current propagated positions and upcoming surface tracks |
+| Observer and coordinates | Location used for elevation and pass calculations |
+| Next-pass panel | Next pass meeting the minimum-elevation condition |
+| Satellite cards | Speed, altitude, position, and next predicted pass |
+| Element source and update time | Provenance and epoch context for the propagation inputs |
+| Signal-quality note | Conceptual link between motion, exposure, pixel scale, and confidence |
+
+---
+
 ## 🤖 AI Stack
 
 | Client | Model | Usage |
