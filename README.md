@@ -104,7 +104,7 @@ The project harmonizes the selected observations to monthly NetCDF grids in the 
 
 The Overview combines current Terra, Aqua, and SMAP positions and ground tracks with an observer location, satellite summaries, and the next pass above a 10° elevation threshold. The pass card reports local start time, peak elevation, duration, and countdown.
 
-![EARTHPULSE-X Overview satellite tracker](<images/Screenshot 2026-11-29 at 9.48.57 AM.png>)
+<p align="center"><img src="images/Screenshot 2026-11-29 at 9.48.57 AM.png" alt="EARTHPULSE-X Overview satellite tracker" width="900"></p>
 
 ### How tracking works
 
@@ -112,7 +112,7 @@ The app propagates the bundled CelesTrak orbital elements with **SGP4 in the bro
 
 The following graphic summarizes the mathematical foundations and why speed is useful as a data-quality context parameter:
 
-![Satellite tracking mathematical foundations](<images/Satellite Tracking_ Mathematical Foundations.png>)
+<p align="center"><img src="images/Satellite Tracking_ Mathematical Foundations.png" alt="Satellite tracking mathematical foundations" width="850"></p>
 
 Speed can affect sampling time and, for imaging sensors, motion smear relative to exposure time and pixel size. It is a **contextual data-quality parameter**, not a standalone quality score or a correction applied to archived NASA observations. The figure's Keplerian equations explain the orbital mechanics; the live tracker uses SGP4 propagation from the provided orbital elements.
 
@@ -137,11 +137,11 @@ The cited pages describe the mission product families and their native sampling.
 
 ### LST example: from MODIS observations to a regional map and trend
 
-![Uttarakhand land-surface temperature map visualization](assets/how-much-changing-map.png)
+<p align="center"><img src="assets/how-much-changing-map.png" alt="Uttarakhand land-surface temperature map visualization" width="850"></p>
 
 The map shows a spatial LST surface overlaid with district boundaries. Color communicates the value range of the selected layer; the boundary lines help compare spatial patterns across administrative units. The map is not a ground-station surface, and a displayed color difference should be interpreted alongside valid-pixel coverage and the selected date or summary period.
 
-![MODIS-based LST processing workflow for Uttarakhand](<images/MODIS LST Workflow for Uttarakhand.png>)
+<p align="center"><img src="images/MODIS LST Workflow for Uttarakhand.png" alt="MODIS-based LST processing workflow for Uttarakhand" width="850"></p>
 
 The LST workflow proceeds as follows:
 
@@ -162,11 +162,11 @@ Across signals, the page supports a consistent spatial comparison without implyi
 
 EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional means to estimate the direction and rate of long-term change in MODIS LST, NDVI, SMAP soil moisture, and GPM IMERG precipitation across Uttarakhand. The Earth Observation page pairs the selected-month regional-mean signal with the full time-series trend, making short-term movement and longer-term patterns visible together. Sen’s slope is also shown as a robust trend comparison.
 
-![Generalised Earth-system trend analysis workflow](<images/Generalised Earth-System Trend Analysis Flowchart.png>)
+<p align="center"><img src="images/Generalised Earth-System Trend Analysis Flowchart.png" alt="Generalised Earth-system trend analysis workflow" width="850"></p>
 
 ### Observation Validity Map
 
-![Observation Validity Map infographic](<images/Observation Validity Map Infographic.png>)
+<p align="center"><img src="images/Observation Validity Map Infographic.png" alt="Observation Validity Map infographic" width="850"></p>
 
 The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
 
@@ -174,7 +174,7 @@ The Observation Validity Map shows where satellite readings are available for th
 
 #### From relaxed observations to physically consistent Earth-system data
 
-![EARTHPULSE-X physics-guided NASA data validation workflow](<images/EARTHPULSE-X_ Physics-Guided NASA Data Validation.png>)
+<p align="center"><img src="images/EARTHPULSE-X_ Physics-Guided NASA Data Validation.png" alt="EARTHPULSE-X physics-guided NASA data validation workflow" width="850"></p>
 
 The physics-guided validation framework assesses NASA satellite observations using variable-specific physical and environmental constraints. These include radiative-transfer plausibility for LST, reflectance constraints for NDVI, and hydrological consistency between SMAP soil moisture and GPM precipitation. In the pixel-wise workflow shown, observations that satisfy the applicable checks are retained for analysis, while suspect or unavailable values are flagged for exclusion. This helps distinguish usable observations from missing or questionable data before downstream spatiotemporal analysis.
 
@@ -182,7 +182,7 @@ The workflow moves from relaxed observations through physical checks and a pixel
 
 #### Badrinath Case Study: Assessing Atmospheric Effects on Satellite Data Reliability
 
-![Badrinath satellite data validation case study](<images/Badrinath Satellite Data Validation Infographic.png>)
+<p align="center"><img src="images/Badrinath Satellite Data Validation Infographic.png" alt="Badrinath satellite data validation case study" width="850"></p>
 
 Badrinath provides a Himalayan case study for examining how local atmospheric conditions may affect satellite observations. During the tourist season, vehicle activity and associated emissions may contribute to aerosols or haze. These particles can scatter or absorb radiation and may influence satellite-derived LST and vegetation reflectance (NDVI). Physics-guided checks can flag observations that conflict with relevant physical constraints, helping assess data reliability in this complex environment. The case study illustrates a possible source of measurement uncertainty; it does not by itself establish that tourism caused a specific observed change.
 
@@ -227,9 +227,9 @@ Badrinath provides a Himalayan case study for examining how local atmospheric co
 
 #### Robust temporal trend assessment across Earth-system variables
 
-![Trend Detective monthly NDVI observations, 12-month mean, OLS, and Sen slope](images/trend-detective-ndvi-timeseries.jpg)
+<p align="center"><img src="images/trend-detective-ndvi-timeseries.jpg" alt="Trend Detective monthly NDVI observations, 12-month mean, OLS, and Sen slope" width="900"></p>
 
-![Earth-system trend estimation workflow](<images/Earth-System Trend Estimation Infographic.png>)
+<p align="center"><img src="images/Earth-System Trend Estimation Infographic.png" alt="Earth-system trend estimation workflow" width="850"></p>
 
 The Trends page applies the same comparative method to land-surface temperature (LST), vegetation index (NDVI), SMAP soil moisture, and GPM precipitation. Faint lines show monthly regional observations; the bright line shows the 12-month mean, which makes the slower pattern easier to see. OLS fits a linear regression to estimate the overall rate and direction of change. Sen’s slope takes the median of pairwise slopes, giving a robust estimate that is less sensitive to extreme values. Comparing the two helps show whether the estimated trend is sensitive to outliers.
 
@@ -237,14 +237,14 @@ Sen’s slope does not, by itself, correct missing data or seasonal dependence. 
 
 #### Reading the seasonal anomaly comparison
 
-![Trend Detective standardized seasonal anomalies for five Earth-system signals](images/trend-detective-seasonal-anomalies.jpg)
+<p align="center"><img src="images/trend-detective-seasonal-anomalies.jpg" alt="Trend Detective standardized seasonal anomalies for five Earth-system signals" width="900"></p>
 
 These aligned panels show whether each signal is unusually high or low for that time of year. The page first calculates a separate baseline for each calendar month (all Januaries, all Februaries, and so on), subtracts the matching month’s baseline from each observation, then centers and divides those departures by that signal’s standard deviation. Values are therefore shown in standard-deviation units (σ), so temperature, vegetation, soil moisture, and precipitation can be compared by how unusual they are relative to their own seasonal patterns—not by their raw physical values.
 
 The **grey band** (−0.5σ to +0.5σ) marks the chart’s near-normal range. A **red area** is above +0.5σ; a **blue area** is below −0.5σ. Read each row independently, then compare the timing of excursions: signals rising or falling in the same months co-occurred, but that alone does not show that one caused another. The ±0.5σ band is a visual guide, not a statistical-significance threshold.
 
 ```mermaid
-flowchart TD
+flowchart LR
     A[Monthly regional or district means<br/>LST · NDVI · SMAP AM/PM · GPM] --> B[Group observations by calendar month]
     B --> C[Calculate each month's long-term baseline<br/>Jan with Jan · Feb with Feb · etc.]
     A --> D[Subtract the matching calendar-month baseline]
@@ -298,23 +298,23 @@ The reproducible pipeline is [`research/download_dynamic_world_maps.py`](researc
 
 **District class areas.** The colored bars compare the estimated area of each land-cover class across all 13 districts for the selected year. Choose area (hectares) or share of valid mapped area; the year slider and playback update the class summaries together. These are mapped estimates, not ground-survey totals.
 
-![Annual land-cover class area by district](images/landcover-district-class-area.jpg)
+<p align="center"><img src="images/landcover-district-class-area.jpg" alt="Annual land-cover class area by district" width="900"></p>
 
 **Year-to-year map.** Select a district and class, then play or scrub the annual map timeline. The class color marks pixels classified as that class in both adjacent years, green marks pixels newly classified into it, and cyan marks pixels no longer classified as it. This shows changes in annual model labels; it does not identify every destination class or confirm land conversion in the field.
 
-![Land-cover class map showing change between years](images/landcover-year-to-year-map.jpg)
+<p align="center"><img src="images/landcover-year-to-year-map.jpg" alt="Land-cover class map showing change between years" width="900"></p>
 
 **Annual area and fitted trend.** The line shows the selected class’s estimated area in each year. The 2015 point is partial and excluded from the dashed Sen-slope fit, which uses complete years 2016–2025. Summary cards report the estimated direction and rate, plus the selected district’s share of the corresponding statewide class area in the latest shared year.
 
-![Annual land-cover area and fitted trend](images/landcover-annual-area-trend.jpg)
+<p align="center"><img src="images/landcover-annual-area-trend.jpg" alt="Annual land-cover area and fitted trend" width="900"></p>
 
 **All class trends in one district.** The diverging bars compare each class’s annual Sen slope relative to its median 2016–2025 area, expressed as percent per year. Positive and negative bars indicate estimated increases and decreases. The table provides area and share slopes, fitted change, and FDR-adjusted q-values; q < 0.05 indicates evidence that remains supported after multiple-test correction.
 
-![Land-cover trends across classes for a selected district](images/landcover-district-class-trends.jpg)
+<p align="center"><img src="images/landcover-district-class-trends.jpg" alt="Land-cover trends across classes for a selected district" width="900"></p>
 
 **Rankings across districts.** For each class, the cards and tables rank all 13 districts by estimated Sen slope over 2016–2025. They highlight the strongest increase and decrease and show area change, change in district share, fitted percent change, and FDR q-value. A large estimated slope is not automatically statistically supported; check the q-value alongside it.
 
-![District rankings for land-cover class trends](images/landcover-district-rankings.jpg)
+<p align="center"><img src="images/landcover-district-rankings.jpg" alt="District rankings for land-cover class trends" width="900"></p>
 
 <p align="center">
   <img src="assets/shrub:scrub.png" alt="Workflow for attributing positive NDVI trends to tree cover, grass, and shrub/scrub in Uttarakhand" width="100%" />
