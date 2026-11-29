@@ -100,92 +100,6 @@ The project harmonizes the selected observations to monthly NetCDF grids in the 
 
 ---
 
-## Overview Page — Live Satellite Orbit Tracker
-
-The Overview combines current Terra, Aqua, and SMAP positions and ground tracks with an observer location, satellite summaries, and the next pass above a 10° elevation threshold. The pass card reports local start time, peak elevation, duration, and countdown.
-
-<p align="center"><img src="images/Screenshot 2026-11-29 at 9.48.57 AM.png" alt="EARTHPULSE-X Overview satellite tracker" width="900"></p>
-
-### How tracking works
-
-The app propagates the bundled CelesTrak orbital elements with **SGP4 in the browser** (`assets/satellite_orbits.js` and the satellite propagation library). It then converts the propagated positions into map coordinates and computes observer elevation over time to find pass windows. The displayed orbit and pass values are calculated locally; no tracking API returns precomputed positions. Accuracy depends on the element epoch, so the interface shows its source and date.
-
-The following graphic summarizes the mathematical foundations and why speed is useful as a data-quality context parameter:
-
-<p align="center"><img src="images/Satellite Tracking_ Mathematical Foundations.png" alt="Satellite tracking mathematical foundations" width="850"></p>
-
-Speed can affect sampling time and, for imaging sensors, motion smear relative to exposure time and pixel size. It is a **contextual data-quality parameter**, not a standalone quality score or a correction applied to archived NASA observations. The figure's Keplerian equations explain the orbital mechanics; the live tracker uses SGP4 propagation from the provided orbital elements.
-
----
-
-## Uttarakhand Observation — Multi-Sensor Data and Map Processing
-
-The Uttarakhand Observation page is the regional data-inspection view. It lets a user choose an environmental signal and month, inspect its spatial pattern over the state, compare valid-pixel coverage and quality-screening options, and review regional or district summaries. The map combines a gridded observation layer with Uttarakhand's state and district boundaries. The boundaries provide geographic context; the raster cells carry the measured or derived signal values.
-
-### Data provenance
-
-The analysis uses NASA mission products distributed through the relevant NASA data archives. Product families, instruments, and native scales differ, so each signal needs its own conversion and quality interpretation before it can be compared on a common grid.
-
-| Signal | Source and measurement | Temporal input used in the analysis | Product reference |
-|:---|:---|:---|:---|
-| **LST** | Terra MODIS land-surface temperature, daytime or nighttime layer as selected by the source series | 8-day composites aggregated to monthly values | [NASA/USGS LP DAAC MOD11A2 product documentation](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) |
-| **NDVI** | MODIS vegetation-index products from Terra/Aqua; normalized difference vegetation index | Composite observations aggregated to monthly values | [Terra MOD13A1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13A1) · [Aqua MYD13A1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MYD13A1) |
-| **SMAP AM / PM** | L-band passive microwave retrievals of near-surface soil moisture | Morning and evening retrieval streams summarized monthly | [NASA NSIDC DAAC SMAP data products](https://nsidc.org/data/smap/data) |
-| **GPM precipitation** | Integrated Multi-satellitE Retrievals for GPM (IMERG), combining satellite precipitation estimates | Monthly precipitation accumulation | [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg) |
-
-The cited pages describe the mission product families and their native sampling. Exact collection/version, band, temporal window, and quality policy should be recorded with each exported dataset, because these can differ between product versions and analysis runs. The common 9 km grid is a harmonized analysis scale; it does not give finer information than the source product contains.
-
-### LST example: from MODIS observations to a regional map and trend
-
-<p align="center"><img src="assets/how-much-changing-map.png" alt="Uttarakhand land-surface temperature map visualization" width="850"></p>
-
-The map shows a spatial LST surface overlaid with district boundaries. Color communicates the value range of the selected layer; the boundary lines help compare spatial patterns across administrative units. The map is not a ground-station surface, and a displayed color difference should be interpreted alongside valid-pixel coverage and the selected date or summary period.
-
-<p align="center"><img src="images/MODIS LST Workflow for Uttarakhand.png" alt="MODIS-based LST processing workflow for Uttarakhand" width="850"></p>
-
-The LST workflow proceeds as follows:
-
-1. **Acquire and subset the observations.** Use Terra MODIS 8-day LST composites covering Uttarakhand and the study period. The MOD11A2 family provides an 8-day, nominal 1 km grid. Its encoded LST values use a scale factor of 0.02 K; convert valid digital values to Kelvin before aggregation. The corresponding Celsius value, when needed for display, is $T_{°C}=T_K-273.15$. Apply fill-value handling and the chosen quality/validity screen before computing summaries. [MOD11A2 product details](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) · [MODIS LST user guide](https://modis-land.gsfc.nasa.gov/pdf/MOD11_User_Guide_V61.pdf)
-2. **Aggregate in time.** Group valid 8-day observations by calendar month and calculate the monthly pixel value using the selected aggregation statistic (the workflow figure illustrates a monthly mean). Retain missing values as missing; do not treat them as zero. Monthly coverage can vary with clouds, retrieval quality, and the number of valid composite observations.
-3. **Align and aggregate in space.** Reproject the raster to the analysis coordinate system (EPSG:6933), clip it to the Uttarakhand boundary, and aggregate the nominal 1 km cells to the approximately 9 km analysis grid. This supports comparison with coarser products such as SMAP while reducing spatial detail; it is aggregation, not downscaling.
-4. **Derive display and summary layers.** Calculate pixel-level descriptive statistics (mean, minimum, maximum, standard deviation, and valid-observation count) for the selected time window. If a normalized color scale is used, Min–Max scaling maps the selected layer's range to 0–1 for visualization; the normalized color index is not a temperature in Kelvin and should not replace the physical-value series in analysis.
-5. **Estimate temporal change.** For each grid cell with sufficient valid monthly observations, fit an OLS model $T_t=\beta_0+\beta_1t+\epsilon_t$. The slope $\beta_1$ expresses the fitted rate of change per unit time. Map the slope to show spatial variation in the estimated trend; report it with coverage and statistical diagnostics before describing a region as warming or cooling.
-6. **Overlay geographic boundaries.** Draw state and district outlines over the georeferenced raster after both layers are aligned to the same map coordinate system. Raster values remain attached to cells; the administrative boundaries are vector overlays for orientation and district-level comparison.
-
-### Applying the workflow to the other signals
-
-The same broad sequence—quality-aware input selection, temporal aggregation, reprojection, common-grid alignment, spatial summaries, map rendering, and time-series analysis—is used for NDVI, SMAP soil moisture, and GPM precipitation. Their science-specific handling differs: NDVI uses vegetation-index scale and quality information; SMAP retains distinct morning/evening soil-moisture observations and retrieval flags; GPM precipitation is accumulated over the month using its precipitation units and product conventions. The MODIS LST scale factor and temperature conversion apply **only to the relevant MODIS LST band**. Product-specific masks, units, and valid-observation counts must be preserved rather than assuming one conversion or quality rule works for every sensor.
-
-Across signals, the page supports a consistent spatial comparison without implying identical measurement physics or native resolution. A 9 km cell represents an area summary of available input observations, not a new 9 km measurement from every sensor. Cloud gaps, terrain, retrieval uncertainty, differing overpass times, and spatial aggregation can affect the resulting patterns and trends.
-
-### Spatiotemporal trend analysis using OLS
-
-EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional means to estimate the direction and rate of long-term change in MODIS LST, NDVI, SMAP soil moisture, and GPM IMERG precipitation across Uttarakhand. The Earth Observation page pairs the selected-month regional-mean signal with the full time-series trend, making short-term movement and longer-term patterns visible together. Sen’s slope is also shown as a robust trend comparison.
-
-<p align="center"><img src="images/Generalised Earth-System Trend Analysis Flowchart.png" alt="Generalised Earth-system trend analysis workflow" width="850"></p>
-
-### Observation Validity Map
-
-<p align="center"><img src="images/Observation Validity Map Infographic.png" alt="Observation Validity Map infographic" width="850"></p>
-
-The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
-
-### Physics-Guided Validation and Noise Filtering of NASA Satellite Observations
-
-#### From relaxed observations to physically consistent Earth-system data
-
-<p align="center"><img src="images/EARTHPULSE-X_ Physics-Guided NASA Data Validation.png" alt="EARTHPULSE-X physics-guided NASA data validation workflow" width="850"></p>
-
-The physics-guided validation framework assesses NASA satellite observations using variable-specific physical and environmental constraints. These include radiative-transfer plausibility for LST, reflectance constraints for NDVI, and hydrological consistency between SMAP soil moisture and GPM precipitation. In the pixel-wise workflow shown, observations that satisfy the applicable checks are retained for analysis, while suspect or unavailable values are flagged for exclusion. This helps distinguish usable observations from missing or questionable data before downstream spatiotemporal analysis.
-
-The workflow moves from relaxed observations through physical checks and a pixel-wise retain-or-flag decision to a dataset for further analysis. In the Earth Observation page, **Strict** and **Relaxed** maps compare the source product's quality masks. The broader physics engine also reports plausibility, seasonal, cross-sensor, uncertainty, and strict-versus-relaxed sensitivity diagnostics; these diagnostics should not be confused with the map's source-quality mask.
-
-#### Badrinath Case Study: Assessing Atmospheric Effects on Satellite Data Reliability
-
-<p align="center"><img src="images/Badrinath Satellite Data Validation Infographic.png" alt="Badrinath satellite data validation case study" width="850"></p>
-
-Badrinath provides a Himalayan case study for examining how local atmospheric conditions may affect satellite observations. During the tourist season, vehicle activity and associated emissions may contribute to aerosols or haze. These particles can scatter or absorb radiation and may influence satellite-derived LST and vegetation reflectance (NDVI). Physics-guided checks can flag observations that conflict with relevant physical constraints, helping assess data reliability in this complex environment. The case study illustrates a possible source of measurement uncertainty; it does not by itself establish that tourism caused a specific observed change.
-
 ---
 
 ## 📸 Project Screenshots
@@ -223,44 +137,114 @@ Badrinath provides a Himalayan case study for examining how local atmospheric co
 
 ---
 
-### Comparative Trend Estimation Using OLS and Sen’s Slope
+## Browser Dashboard — Page Guide
 
-#### Robust temporal trend assessment across Earth-system variables
+| # | Website navigation item | What It Does |
+|:--:|:---|:---|
+| 1 | **Overview** | Live satellite positions, ground tracks, observer location, and next-pass forecasts |
+| 2 | **Explore world trend** | Opens the global Earth-system trend experience |
+| 3 | **Uttarakhand Observation** | Satellite observations and regional measurements for Uttarakhand |
+| 4 | **Land Cover** | Annual land-cover maps and class-transition exploration |
+| 5 | **Trends** | Long-term environmental trend direction, magnitude, and significance |
+| 6 | **Anomalies** | Spatial and temporal inspection of unusual observations |
+| 7 | **Connections** | Relationships among environmental signals |
+| 8 | **Forecasts** | Forward-looking environmental signal estimates |
+| 9 | **Causal Discovery** | Time-lagged signal relationships with statistical controls |
+| 10 | **Global live Monitoring** | Opens the global satellite monitoring view |
 
-<p align="center"><img src="images/trend-detective-ndvi-timeseries.jpg" alt="Trend Detective monthly NDVI observations, 12-month mean, OLS, and Sen slope" width="900"></p>
+The sections below follow the navigation in `index.html`. The Streamlit research workbench is a separate app, launched with `streamlit run app.py`; its pages are listed in the next page guide.
 
-<p align="center"><img src="images/Earth-System Trend Estimation Infographic.png" alt="Earth-system trend estimation workflow" width="850"></p>
+---
 
-The Trends page applies the same comparative method to land-surface temperature (LST), vegetation index (NDVI), SMAP soil moisture, and GPM precipitation. Faint lines show monthly regional observations; the bright line shows the 12-month mean, which makes the slower pattern easier to see. OLS fits a linear regression to estimate the overall rate and direction of change. Sen’s slope takes the median of pairwise slopes, giving a robust estimate that is less sensitive to extreme values. Comparing the two helps show whether the estimated trend is sensitive to outliers.
+### 1. Overview — Live Satellite Orbit Tracker
 
-Sen’s slope does not, by itself, correct missing data or seasonal dependence. The 12-month mean is a visual smoother; it does not replace seasonal adjustment or statistical tests. Trend direction and slope should be interpreted alongside the page’s significance results, data coverage, and the limits of the observation record.
+The Overview combines current Terra, Aqua, and SMAP positions and ground tracks with an observer location, satellite summaries, and the next pass above a 10° elevation threshold. The pass card reports local start time, peak elevation, duration, and countdown.
 
-#### Reading the seasonal anomaly comparison
+<p align="center"><img src="images/Screenshot 2026-11-29 at 9.48.57 AM.png" alt="EARTHPULSE-X Overview satellite tracker" width="900"></p>
 
-<p align="center"><img src="images/trend-detective-seasonal-anomalies.jpg" alt="Trend Detective standardized seasonal anomalies for five Earth-system signals" width="900"></p>
+#### How tracking works
 
-These aligned panels show whether each signal is unusually high or low for that time of year. The page first calculates a separate baseline for each calendar month (all Januaries, all Februaries, and so on), subtracts the matching month’s baseline from each observation, then centers and divides those departures by that signal’s standard deviation. Values are therefore shown in standard-deviation units (σ), so temperature, vegetation, soil moisture, and precipitation can be compared by how unusual they are relative to their own seasonal patterns—not by their raw physical values.
+The app propagates the bundled CelesTrak orbital elements with **SGP4 in the browser** (`assets/satellite_orbits.js` and the satellite propagation library). It then converts the propagated positions into map coordinates and computes observer elevation over time to find pass windows. The displayed orbit and pass values are calculated locally; no tracking API returns precomputed positions. Accuracy depends on the element epoch, so the interface shows its source and date.
 
-The **grey band** (−0.5σ to +0.5σ) marks the chart’s near-normal range. A **red area** is above +0.5σ; a **blue area** is below −0.5σ. Read each row independently, then compare the timing of excursions: signals rising or falling in the same months co-occurred, but that alone does not show that one caused another. The ±0.5σ band is a visual guide, not a statistical-significance threshold.
+The following graphic summarizes the mathematical foundations and why speed is useful as a data-quality context parameter:
 
-```mermaid
-flowchart LR
-    A[Monthly regional or district means<br/>LST · NDVI · SMAP AM/PM · GPM] --> B[Group observations by calendar month]
-    B --> C[Calculate each month's long-term baseline<br/>Jan with Jan · Feb with Feb · etc.]
-    A --> D[Subtract the matching calendar-month baseline]
-    C --> D
-    D --> E[Standardize each signal's departures<br/>in standard-deviation units σ]
-    E --> F[Plot five signals on aligned timelines]
-    F --> G{Departure from zero}
-    G -->|−0.5σ to +0.5σ| H[Grey band · near normal]
-    G -->|Above +0.5σ| I[Red · higher than its seasonal norm]
-    G -->|Below −0.5σ| J[Blue · lower than its seasonal norm]
-    H --> K[Compare timing across rows<br/>co-occurrence is not causation]
-    I --> K
-    J --> K
-```
+<p align="center"><img src="images/Satellite Tracking_ Mathematical Foundations.png" alt="Satellite tracking mathematical foundations" width="850"></p>
 
-### Land Cover Research — District Distribution, Maps, and Trends
+Speed can affect sampling time and, for imaging sensors, motion smear relative to exposure time and pixel size. It is a **contextual data-quality parameter**, not a standalone quality score or a correction applied to archived NASA observations. The figure's Keplerian equations explain the orbital mechanics; the live tracker uses SGP4 propagation from the provided orbital elements.
+
+---
+
+### 3. Uttarakhand Observation — Multi-Sensor Data and Map Processing
+
+The Uttarakhand Observation page is the regional data-inspection view. It lets a user choose an environmental signal and month, inspect its spatial pattern over the state, compare valid-pixel coverage and quality-screening options, and review regional or district summaries. The map combines a gridded observation layer with Uttarakhand's state and district boundaries. The boundaries provide geographic context; the raster cells carry the measured or derived signal values.
+
+#### Data provenance
+
+The analysis uses NASA mission products distributed through the relevant NASA data archives. Product families, instruments, and native scales differ, so each signal needs its own conversion and quality interpretation before it can be compared on a common grid.
+
+| Signal | Source and measurement | Temporal input used in the analysis | Product reference |
+|:---|:---|:---|:---|
+| **LST** | Terra MODIS land-surface temperature, daytime or nighttime layer as selected by the source series | 8-day composites aggregated to monthly values | [NASA/USGS LP DAAC MOD11A2 product documentation](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) |
+| **NDVI** | MODIS vegetation-index products from Terra/Aqua; normalized difference vegetation index | Composite observations aggregated to monthly values | [Terra MOD13A1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13A1) · [Aqua MYD13A1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MYD13A1) |
+| **SMAP AM / PM** | L-band passive microwave retrievals of near-surface soil moisture | Morning and evening retrieval streams summarized monthly | [NASA NSIDC DAAC SMAP data products](https://nsidc.org/data/smap/data) |
+| **GPM precipitation** | Integrated Multi-satellitE Retrievals for GPM (IMERG), combining satellite precipitation estimates | Monthly precipitation accumulation | [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg) |
+
+The cited pages describe the mission product families and their native sampling. Exact collection/version, band, temporal window, and quality policy should be recorded with each exported dataset, because these can differ between product versions and analysis runs. The common 9 km grid is a harmonized analysis scale; it does not give finer information than the source product contains.
+
+#### LST example: from MODIS observations to a regional map and trend
+
+<p align="center"><img src="assets/how-much-changing-map.png" alt="Uttarakhand land-surface temperature map visualization" width="850"></p>
+
+The map shows a spatial LST surface overlaid with district boundaries. Color communicates the value range of the selected layer; the boundary lines help compare spatial patterns across administrative units. The map is not a ground-station surface, and a displayed color difference should be interpreted alongside valid-pixel coverage and the selected date or summary period.
+
+<p align="center"><img src="images/MODIS LST Workflow for Uttarakhand.png" alt="MODIS-based LST processing workflow for Uttarakhand" width="850"></p>
+
+The LST workflow proceeds as follows:
+
+1. **Acquire and subset the observations.** Use Terra MODIS 8-day LST composites covering Uttarakhand and the study period. The MOD11A2 family provides an 8-day, nominal 1 km grid. Its encoded LST values use a scale factor of 0.02 K; convert valid digital values to Kelvin before aggregation. The corresponding Celsius value, when needed for display, is $T_{°C}=T_K-273.15$. Apply fill-value handling and the chosen quality/validity screen before computing summaries. [MOD11A2 product details](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) · [MODIS LST user guide](https://modis-land.gsfc.nasa.gov/pdf/MOD11_User_Guide_V61.pdf)
+2. **Aggregate in time.** Group valid 8-day observations by calendar month and calculate the monthly pixel value using the selected aggregation statistic (the workflow figure illustrates a monthly mean). Retain missing values as missing; do not treat them as zero. Monthly coverage can vary with clouds, retrieval quality, and the number of valid composite observations.
+3. **Align and aggregate in space.** Reproject the raster to the analysis coordinate system (EPSG:6933), clip it to the Uttarakhand boundary, and aggregate the nominal 1 km cells to the approximately 9 km analysis grid. This supports comparison with coarser products such as SMAP while reducing spatial detail; it is aggregation, not downscaling.
+4. **Derive display and summary layers.** Calculate pixel-level descriptive statistics (mean, minimum, maximum, standard deviation, and valid-observation count) for the selected time window. If a normalized color scale is used, Min–Max scaling maps the selected layer's range to 0–1 for visualization; the normalized color index is not a temperature in Kelvin and should not replace the physical-value series in analysis.
+5. **Estimate temporal change.** For each grid cell with sufficient valid monthly observations, fit an OLS model $T_t=\beta_0+\beta_1t+\epsilon_t$. The slope $\beta_1$ expresses the fitted rate of change per unit time. Map the slope to show spatial variation in the estimated trend; report it with coverage and statistical diagnostics before describing a region as warming or cooling.
+6. **Overlay geographic boundaries.** Draw state and district outlines over the georeferenced raster after both layers are aligned to the same map coordinate system. Raster values remain attached to cells; the administrative boundaries are vector overlays for orientation and district-level comparison.
+
+#### Applying the workflow to the other signals
+
+The same broad sequence—quality-aware input selection, temporal aggregation, reprojection, common-grid alignment, spatial summaries, map rendering, and time-series analysis—is used for NDVI, SMAP soil moisture, and GPM precipitation. Their science-specific handling differs: NDVI uses vegetation-index scale and quality information; SMAP retains distinct morning/evening soil-moisture observations and retrieval flags; GPM precipitation is accumulated over the month using its precipitation units and product conventions. The MODIS LST scale factor and temperature conversion apply **only to the relevant MODIS LST band**. Product-specific masks, units, and valid-observation counts must be preserved rather than assuming one conversion or quality rule works for every sensor.
+
+Across signals, the page supports a consistent spatial comparison without implying identical measurement physics or native resolution. A 9 km cell represents an area summary of available input observations, not a new 9 km measurement from every sensor. Cloud gaps, terrain, retrieval uncertainty, differing overpass times, and spatial aggregation can affect the resulting patterns and trends.
+
+#### Spatiotemporal trend analysis using OLS
+
+EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional means to estimate the direction and rate of long-term change in MODIS LST, NDVI, SMAP soil moisture, and GPM IMERG precipitation across Uttarakhand. The Earth Observation page pairs the selected-month regional-mean signal with the full time-series trend, making short-term movement and longer-term patterns visible together. Sen’s slope is also shown as a robust trend comparison.
+
+<p align="center"><img src="images/Generalised Earth-System Trend Analysis Flowchart.png" alt="Generalised Earth-system trend analysis workflow" width="850"></p>
+
+#### Observation Validity Map
+
+<p align="center"><img src="images/Observation Validity Map Infographic.png" alt="Observation Validity Map infographic" width="850"></p>
+
+The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
+
+#### Physics-Guided Validation and Noise Filtering of NASA Satellite Observations
+
+##### From relaxed observations to physically consistent Earth-system data
+
+<p align="center"><img src="images/EARTHPULSE-X_ Physics-Guided NASA Data Validation.png" alt="EARTHPULSE-X physics-guided NASA data validation workflow" width="850"></p>
+
+The physics-guided validation framework assesses NASA satellite observations using variable-specific physical and environmental constraints. These include radiative-transfer plausibility for LST, reflectance constraints for NDVI, and hydrological consistency between SMAP soil moisture and GPM precipitation. In the pixel-wise workflow shown, observations that satisfy the applicable checks are retained for analysis, while suspect or unavailable values are flagged for exclusion. This helps distinguish usable observations from missing or questionable data before downstream spatiotemporal analysis.
+
+The workflow moves from relaxed observations through physical checks and a pixel-wise retain-or-flag decision to a dataset for further analysis. In the Earth Observation page, **Strict** and **Relaxed** maps compare the source product's quality masks. The broader physics engine also reports plausibility, seasonal, cross-sensor, uncertainty, and strict-versus-relaxed sensitivity diagnostics; these diagnostics should not be confused with the map's source-quality mask.
+
+##### Badrinath Case Study: Assessing Atmospheric Effects on Satellite Data Reliability
+
+<p align="center"><img src="images/Badrinath Satellite Data Validation Infographic.png" alt="Badrinath satellite data validation case study" width="850"></p>
+
+Badrinath provides a Himalayan case study for examining how local atmospheric conditions may affect satellite observations. During the tourist season, vehicle activity and associated emissions may contribute to aerosols or haze. These particles can scatter or absorb radiation and may influence satellite-derived LST and vegetation reflectance (NDVI). Physics-guided checks can flag observations that conflict with relevant physical constraints, helping assess data reliability in this complex environment. The case study illustrates a possible source of measurement uncertainty; it does not by itself establish that tourism caused a specific observed change.
+
+---
+
+### 4. Land Cover — District Distribution, Maps, and Trends
 
 The Land Cover page combines annual district-level class-area estimates, year-to-year maps, and trend summaries for Uttarakhand. Its classification source is Google Dynamic World V1, derived from Copernicus Sentinel-2 imagery—not a NASA land-cover product. Use the year and district controls to explore how mapped classes and their estimated areas vary across the state.
 
@@ -321,11 +305,52 @@ The reproducible pipeline is [`research/download_dynamic_world_maps.py`](researc
 </p>
 <p align="center"><sub>Conceptual workflow illustration; the current implementation uses a multi-year cover composite for each season and does not export annual land-cover rows.</sub></p>
 
-### Attributing Positive NDVI Trends to Tree Cover, Grass, and Shrub/Scrub in Uttarakhand
+---
+
+### 5. Trends — Comparative Estimation Using OLS and Sen’s Slope
+
+#### Robust temporal trend assessment across Earth-system variables
+
+<p align="center"><img src="images/trend-detective-ndvi-timeseries.jpg" alt="Trend Detective monthly NDVI observations, 12-month mean, OLS, and Sen slope" width="900"></p>
+
+<p align="center"><img src="images/Earth-System Trend Estimation Infographic.png" alt="Earth-system trend estimation workflow" width="850"></p>
+
+The Trends page applies the same comparative method to land-surface temperature (LST), vegetation index (NDVI), SMAP soil moisture, and GPM precipitation. Faint lines show monthly regional observations; the bright line shows the 12-month mean, which makes the slower pattern easier to see. OLS fits a linear regression to estimate the overall rate and direction of change. Sen’s slope takes the median of pairwise slopes, giving a robust estimate that is less sensitive to extreme values. Comparing the two helps show whether the estimated trend is sensitive to outliers.
+
+Sen’s slope does not, by itself, correct missing data or seasonal dependence. The 12-month mean is a visual smoother; it does not replace seasonal adjustment or statistical tests. Trend direction and slope should be interpreted alongside the page’s significance results, data coverage, and the limits of the observation record.
+
+#### Reading the seasonal anomaly comparison
+
+<p align="center"><img src="images/trend-detective-seasonal-anomalies.jpg" alt="Trend Detective standardized seasonal anomalies for five Earth-system signals" width="900"></p>
+
+These aligned panels show whether each signal is unusually high or low for that time of year. The page first calculates a separate baseline for each calendar month (all Januaries, all Februaries, and so on), subtracts the matching month’s baseline from each observation, then centers and divides those departures by that signal’s standard deviation. Values are therefore shown in standard-deviation units (σ), so temperature, vegetation, soil moisture, and precipitation can be compared by how unusual they are relative to their own seasonal patterns—not by their raw physical values.
+
+The **grey band** (−0.5σ to +0.5σ) marks the chart’s near-normal range. A **red area** is above +0.5σ; a **blue area** is below −0.5σ. Read each row independently, then compare the timing of excursions: signals rising or falling in the same months co-occurred, but that alone does not show that one caused another. The ±0.5σ band is a visual guide, not a statistical-significance threshold.
+
+```mermaid
+flowchart LR
+    A[Monthly regional or district means<br/>LST · NDVI · SMAP AM/PM · GPM] --> B[Group observations by calendar month]
+    B --> C[Calculate each month's long-term baseline<br/>Jan with Jan · Feb with Feb · etc.]
+    A --> D[Subtract the matching calendar-month baseline]
+    C --> D
+    D --> E[Standardize each signal's departures<br/>in standard-deviation units σ]
+    E --> F[Plot five signals on aligned timelines]
+    F --> G{Departure from zero}
+    G -->|−0.5σ to +0.5σ| H[Grey band · near normal]
+    G -->|Above +0.5σ| I[Red · higher than its seasonal norm]
+    G -->|Below −0.5σ| J[Blue · lower than its seasonal norm]
+    H --> K[Compare timing across rows<br/>co-occurrence is not causation]
+    I --> K
+    J --> K
+```
+
+---
+
+#### NDVI Greening Attribution to Tree Cover, Grass, and Shrub/Scrub
 
 Rising NDVI indicates increasing vegetation greenness, but does not identify the vegetation type. To investigate whether greening pixels are labelled as tree cover, grass, or shrub/scrub, EARTHPULSE-X includes an exploratory Google Earth Engine workflow using 10 m source imagery: [`tools/forest_grass_attribution_gee.js`](tools/forest_grass_attribution_gee.js).
 
-#### Data and method
+##### Data and method
 
 - **Sentinel-2 Harmonized Level-1C (TOA) + Cloud Score+:** seasonal NDVI composites for the requested 2015–2025 period, with low-clear-sky-quality pixels masked using `cs_cdf >= 0.60`. Both collections begin on June 27, 2015, so pre-monsoon 2015 is unavailable. Actual first usable observations can vary by season and pixel; empty year-season windows are masked and skipped by the trend fit. [Sentinel-2 dataset](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED) · [Cloud Score+ documentation](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_CLOUD_SCORE_PLUS_V1_S2_HARMONIZED)
 - **Google Dynamic World V1:** per-pixel probabilities and labels for nine land-cover classes at 10 m. The analysis groups labels into **trees**, **grass**, and **shrub/scrub**, and retains pixels whose top-class probability is at least **0.60**. [Dynamic World dataset documentation](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1)
@@ -335,7 +360,7 @@ For each district, season, and cover class, the export reports mean NDVI, estima
 
 The source imagery and Dynamic World class probabilities are 10 m. They are aggregated to a common 100 m nominal-scale EPSG:6933 equal-area grid before trend and district calculations to keep the 2015–2025 analysis computationally tractable. Pixel areas are calculated from `pixelArea`; exported district areas are 100 m grid estimates, not 10 m measurements.
 
-#### Analysis procedure: how the attribution is calculated
+##### Analysis procedure: how the attribution is calculated
 
 1. **Build seasonal NDVI composites:** for every available year from 2015 through 2025, the script filters harmonized Sentinel-2 imagery to Uttarakhand and the selected season. It links Cloud Score+ by Sentinel-2 scene ID, masks pixels with `cs_cdf < 0.60`, calculates NDVI from the near-infrared and red bands, then takes a per-pixel seasonal median. Pre-monsoon 2015 is omitted because these satellite records begin in late June 2015; masked fallback composites safely handle any other year-season window with no local scenes.
 2. **Measure the NDVI trend:** for each pixel and season, it fits an ordinary least-squares line to the annual NDVI composites available in that season (2016–2025 pre-monsoon; 2015–2025 monsoon and post-monsoon). The fitted slope is NDVI change per year; pixels with slope greater than zero are marked as greening pixels.
@@ -343,13 +368,13 @@ The source imagery and Dynamic World class probabilities are 10 m. They are aggr
 4. **Attribute greening pixels:** it intersects each season's period-level class map with the positive-trend mask. For every district and class, it sums the mapped class area and the area where NDVI slope is positive on the 100 m EPSG:6933 analysis grid, then calculates the positive-trend area as a percentage of the class area and district area.
 5. **Compare seasons:** separate pre-monsoon, monsoon, and post-monsoon rows show whether the cover class overlapping positive NDVI trends differs by season. The export does not estimate annual land-cover transitions. “Trees” means the Dynamic World land-cover label; it is not a direct measurement of tree height or forest structure.
 
-#### Run the analysis
+##### Run the analysis
 
 1. Open [`tools/forest_grass_attribution_gee.js`](tools/forest_grass_attribution_gee.js) in the [Google Earth Engine Code Editor](https://code.earthengine.google.com/) while signed into an Earth Engine account.
 2. Click **Run** and check the Console for the district list and export-ready status message. The expensive district table is evaluated by the batch CSV export rather than previewed in the interactive Console.
 3. In the **Tasks** tab, start the CSV export and download the resulting table from Google Drive.
 
-#### Interpretation and limitations
+##### Interpretation and limitations
 
 This is a **screening estimate**, not a validated forest-type map. Dynamic World's **trees** class is not an official forest boundary and does not prove forest recovery, plantation success, or woody biomass increase. Mixed pixels, cloud gaps, seasonal snow, steep slopes, and confusion between grass and shrubs can affect class labels. The 0.60 probability cutoff is a transparent analysis choice, not a locally calibrated accuracy threshold. Validate important locations against higher-resolution imagery, authoritative forest data, or field observations before making management claims.
 
@@ -357,78 +382,7 @@ An earlier export was generated in Earth Engine, but its map-preview layers show
 
 ---
 
-## 🗺️ Application — 10 Pages
-
-| # | Website navigation item | What It Does |
-|:--:|:---|:---|
-| 1 | **Overview** | Live satellite positions, ground tracks, observer location, and next-pass forecasts |
-| 2 | **Explore world trend** | Opens the global Earth-system trend experience |
-| 3 | **Uttarakhand Observation** | Satellite observations and regional measurements for Uttarakhand |
-| 4 | **Land Cover** | Annual land-cover maps and class-transition exploration |
-| 5 | **Trends** | Long-term environmental trend direction, magnitude, and significance |
-| 6 | **Anomalies** | Spatial and temporal inspection of unusual observations |
-| 7 | **Connections** | Relationships among environmental signals |
-| 8 | **Forecasts** | Forward-looking environmental signal estimates |
-| 9 | **Causal Discovery** | Time-lagged signal relationships with statistical controls |
-| 10 | **Global live Monitoring** | Opens the global satellite monitoring view |
-
-### Research validation note — 6-hazard detection
-
-| Hazard | Sensor Pattern |
-|:---|:---|
-| 🌊 Flood | GPM high + SMAP high (saturated soil + heavy rain) |
-| 🏜️ Drought | GPM low + SMAP low + LST high |
-| 🔥 Heat Wave | LST high, SMAP near normal |
-| 🍂 Vegetation Loss | NDVI low + LST high + SMAP low |
-| ❄️ Cold Stress | LST anomalously low in warm season (Apr–Sep) |
-| ⚡ Compound | ≥3 sensors simultaneously anomalous |
-
-**Chamoli 2021 Historical Validation:** The Feb 7, 2021 glacial outburst flood (Tapovan dam, ~200 fatalities) is used as a ground-truth test of multi-sensor detection capability. Results are reported transparently — including what monthly satellite data could and could not resolve.
-
----
-
-## ✨ Scientific Rigor — What Sets This Apart
-
-### 1 · Autocorrelation-Corrected Significance Testing
-Environmental time series are serially correlated — naive Mann-Kendall over-rejects the null.  
-For LST (lag-1 autocorrelation = **0.549**):
-
-| Test | p-value |
-|:---|:---|
-| Naive Mann-Kendall | 4 × 10⁻⁵ |
-| Modified MK (Hamed & Rao 1998) | **p = 0.003** |
-
-120× more conservative. Still significant — but honestly so. Both values are displayed side by side in the app.
-
-### 2 · FDR Correction on All Tests
-Benjamini–Hochberg FDR correction applied to trend tests (5 variables) and all 70+ Spearman interaction graph edges. Without this, false positives are mathematically guaranteed.
-
-### 3 · No Selection Bias in Variable Ranking
-Variables are scored on **data quality and signal properties — never on p-values**. Selecting variables for significance would invalidate all downstream inference (Freedman's paradox). The two-pass greedy algorithm also penalizes redundancy between correlated variables.
-
-### 4 · Partial Correlations for Spurious Edge Detection
-Interaction graph edges are flagged as "potentially spurious" when the partial correlation (controlling for the strongest confounder) drops below 50% of the raw Spearman ρ.
-
-### 5 · Physics Engine
-Physical plausibility bounds (LST 250–330 K, SMAP 0–0.60 m³/m³), cross-sensor diurnal consistency checks (SMAP AM vs PM), and sensitivity analysis under strict vs. relaxed quality thresholds.
-
----
-
-## 📊 Key Findings
-
-| Variable | Trend | Annual Rate | Significance |
-|:---|:---:|:---|:---|
-| 🌡️ Land Surface Temperature | **↓ Decreasing** | −0.173 K / year | ✅ FDR p = 0.003 |
-| 🌿 Vegetation (NDVI) | **↑ Increasing** | +0.00314 / year | ✅ FDR p ≈ 1.5 × 10⁻⁶ |
-| 💧 Soil Moisture AM | No significant trend | — | ⚪ Not significant |
-| 💧 Soil Moisture PM | No significant trend | — | ⚪ Not significant |
-| 🌧️ Precipitation | No significant trend | — | ⚪ Not significant |
-
-> All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
-
----
-
-## 🔗 Causal Discovery — Methodology
+### 🔗 Causal Discovery — Methodology
 
 The Causal Discovery page explores how four monthly satellite signals move together across Uttarakhand and whether a change in one signal is associated with a change in another signal in a later month.
 
@@ -470,7 +424,7 @@ The Causal Discovery page explores how four monthly satellite signals move toget
 </tr>
 </table>
 
-### 📖 Interpreting District-Level Signal Relationships
+#### 📖 Interpreting District-Level Signal Relationships
 
 The app shows a table for every district that lists which signals are linked, by how much, and with what delay. Here is what that table looks like:
 
@@ -539,6 +493,83 @@ Each satellite signal fluctuates month to month. "Usual swing" is roughly the no
 - ❌ The percentages are not prediction accuracy scores. They describe the typical *size* of the association, not how reliably it repeats every month.
 
 Use these links as a starting point for investigation — they tell you *where to look*, not *what is definitely true*.
+
+---
+
+## Streamlit Research Workbench — Page Guide
+
+The Streamlit app has its own sidebar navigation and page modules under `pages/`.
+
+| # | Streamlit page | Main purpose |
+|:--:|:---|:---|
+| 1 | **Mission Control** | Interactive four-stage UG-ESI workflow |
+| 2 | **Earth Observation** | Satellite maps, observation validity, and quality comparison |
+| 3 | **Trend Detective** | Multi-variable trends, seasonal anomalies, and district analysis |
+| 4 | **Anomaly Intelligence** | District-level spatial and temporal anomaly views |
+| 5 | **Interaction Network** | FDR-corrected relationships among environmental variables |
+| 6 | **Physics & Uncertainty** | Physical plausibility, coverage, and uncertainty diagnostics |
+| 7 | **AI Scientist** | Evidence-grounded research chat and explanations |
+| 8 | **Predictive Intelligence** | Environmental forecasts using AR-Fourier and VAR models |
+| 9 | **Early Warning System** | Multi-sensor hazard indicators and historical checks |
+| 10 | **Causal Discovery** | Time-lagged partial-correlation analysis |
+
+### Early Warning System — 6-Hazard Validation
+
+| Hazard | Sensor pattern |
+|:---|:---|
+| 🌊 Flood | GPM high + SMAP high (saturated soil + heavy rain) |
+| 🏜️ Drought | GPM low + SMAP low + LST high |
+| 🔥 Heat wave | LST high, SMAP near normal |
+| 🍂 Vegetation loss | NDVI low + LST high + SMAP low |
+| ❄️ Cold stress | LST anomalously low in warm season (Apr–Sep) |
+| ⚡ Compound | Three or more sensors anomalous at the same time |
+
+**Chamoli 2021 historical check:** The February 7, 2021 glacial outburst flood near Tapovan is used to examine what monthly satellite observations could and could not resolve. It is a retrospective plausibility check, not a substitute for event-scale ground truth.
+
+---
+
+## Shared Research Methods and Findings
+
+### Scientific Rigor — What Sets This Apart
+
+#### 1 · Autocorrelation-Corrected Significance Testing
+Environmental time series are serially correlated — naive Mann-Kendall over-rejects the null.  
+For LST (lag-1 autocorrelation = **0.549**):
+
+| Test | p-value |
+|:---|:---|
+| Naive Mann-Kendall | 4 × 10⁻⁵ |
+| Modified MK (Hamed & Rao 1998) | **p = 0.003** |
+
+120× more conservative. Still significant — but honestly so. Both values are displayed side by side in the app.
+
+#### 2 · FDR Correction on All Tests
+Benjamini–Hochberg FDR correction applied to trend tests (5 variables) and all 70+ Spearman interaction graph edges. Without this, false positives are mathematically guaranteed.
+
+#### 3 · No Selection Bias in Variable Ranking
+Variables are scored on **data quality and signal properties — never on p-values**. Selecting variables for significance would invalidate all downstream inference (Freedman's paradox). The two-pass greedy algorithm also penalizes redundancy between correlated variables.
+
+#### 4 · Partial Correlations for Spurious Edge Detection
+Interaction graph edges are flagged as "potentially spurious" when the partial correlation (controlling for the strongest confounder) drops below 50% of the raw Spearman ρ.
+
+#### 5 · Physics Engine
+Physical plausibility bounds (LST 250–330 K, SMAP 0–0.60 m³/m³), cross-sensor diurnal consistency checks (SMAP AM vs PM), and sensitivity analysis under strict vs. relaxed quality thresholds.
+
+---
+
+### Key Findings
+
+| Variable | Trend | Annual Rate | Significance |
+|:---|:---:|:---|:---|
+| 🌡️ Land Surface Temperature | **↓ Decreasing** | −0.173 K / year | ✅ FDR p = 0.003 |
+| 🌿 Vegetation (NDVI) | **↑ Increasing** | +0.00314 / year | ✅ FDR p ≈ 1.5 × 10⁻⁶ |
+| 💧 Soil Moisture AM | No significant trend | — | ⚪ Not significant |
+| 💧 Soil Moisture PM | No significant trend | — | ⚪ Not significant |
+| 🌧️ Precipitation | No significant trend | — | ⚪ Not significant |
+
+> All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
+
+---
 
 ---
 
