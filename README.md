@@ -356,6 +356,33 @@ flowchart LR
 
 > All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
 
+#### District-Level Spatiotemporal Trend Detection and Statistical Assessment across Uttarakhand
+
+*Identifying environmental change patterns with seasonal adjustment, Modified Mann–Kendall, Sen’s slope, and FDR correction*
+
+The Trends page estimates how long-term change varies across Uttarakhand’s 13 districts. Satellite grid-cell observations are grouped by district to form monthly series for LST, NDVI, SMAP soil moisture, and GPM precipitation. Each district series is adjusted against its usual calendar-month baseline; the Modified Mann–Kendall test assesses monotonic trend while accounting for serial dependence, and Sen’s slope reports the estimated change per decade. Benjamini–Hochberg FDR correction is applied across the 65 district-by-variable tests. **This workflow does not use SARIMA**; it handles the recurring seasonal cycle through calendar-month adjustment before trend testing.
+
+<p align="center"><img src="images/trend-district-map.jpg" alt="District-level trend map for land-surface temperature" width="850"></p>
+
+The map locates the estimated direction by district. Bright red and cyan mark increases and decreases that pass the adjusted **q < 0.05** threshold; muted colors show estimated directions that do not pass that threshold, and dark districts have no clear direction. The legend also marks districts where the selected signal moves alongside another signal (score ≥ +0.50); this is co-movement, not evidence of causation. Hover details report Sen slope, adjusted q-value, and valid-month count.
+
+<p align="center"><img src="images/trend-district-table-seasonal-profile.jpg" alt="District trend comparison table and seasonal profile" width="850"></p>
+
+The district table ranks areas by the selected signal and reports direction, Sen slope per decade, adjusted q-value, and number of valid months. A row can be selected to inspect that district. The seasonal profile at right shows the usual mean for each calendar month across the available years; it describes the recurring annual cycle, not a long-term trend.
+
+**Methods at a glance:**
+
+| Technique | What it does here |
+|:---|:---|
+| Calendar-month adjustment | Compares each observation with its usual month-of-year level to reduce seasonal influence. |
+| Modified Mann–Kendall | Tests for a monotonic trend while adjusting for serial dependence. |
+| Sen’s slope | Estimates the size and direction of change, shown here per decade. |
+| Benjamini–Hochberg FDR | Adjusts the 65 district-variable tests to limit false discoveries. |
+
+The output is a district map and comparison table for 13 districts, with variable-specific trend directions, estimated rates, adjusted evidence, and valid-month counts. These are trends in the satellite-derived record, not causal explanations or ground-station measurements.
+
+<p align="center"><img src="images/Uttarakhand Trend Detection Framework.png" alt="Uttarakhand district-level trend detection framework" width="850"></p>
+
 
 ---
 
