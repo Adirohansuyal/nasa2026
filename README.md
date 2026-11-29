@@ -33,8 +33,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white"/>
   &nbsp;
-  <img src="https://img.shields.io/badge/Streamlit-1.67-FF4B4B?style=flat-square&logo=streamlit&logoColor=white"/>
-  &nbsp;
   <img src="https://img.shields.io/badge/NASA%20Satellites-4-1a73e8?style=flat-square&logo=nasa&logoColor=white"/>
   &nbsp;
   <img src="https://img.shields.io/badge/Variables-5-f57c00?style=flat-square"/>
@@ -361,7 +359,6 @@ flowchart LR
 
 ---
 
----
 
 #### NDVI Greening Attribution to Tree Cover, Grass, and Shrub/Scrub
 
@@ -585,26 +582,19 @@ OPENROUTER_API_KEY=your_openrouter_api_key_here
 EARTHPULSE_PROJECT_ROOT=/path/to/your/EARTHPULSE_X/data/directory
 ```
 
-### 3. Run the app
+### 3. Run the `index.html` dashboard
 
 ```bash
-streamlit run app.py
-```
-
-Opens at `http://localhost:8501`.
-
-### Static HTML + API server (Interaction Network / AI explanations)
-
-```bash
-# Terminal 1
+# Terminal 1: API for AI explanations
 uvicorn api_server:app --host 127.0.0.1 --port 8001
 
-# Terminal 2
+# Terminal 2: serve the browser dashboard
 python -m http.server 5500
 ```
 
-Open `http://localhost:5500`. Land Cover → District trends uses pre-rendered, class-colored WebP frames in `assets/landcover_frames/`; Netlify serves them from its CDN, and playback only preloads and displays images. To refresh the source rasters, run `research/.venv/bin/python research/download_dynamic_world_maps.py` with Earth Engine access, then rebuild the static frames with `research/.venv/bin/python tools/build_static_landcover_frames.py`. OpenStreetMap background tiles and the Leaflet library still load over the network.
-The API remains necessary for AI explanations. For deployment, host it over HTTPS, set `EARTHPULSE_ALLOWED_ORIGINS` to the site origin, and point `window.EARTHPULSE_API_BASE` in `index.html` to the API's public base URL.
+Open `http://localhost:5500`. Land Cover → District trends uses pre-rendered, class-colored WebP frames in `assets/landcover_frames/`; playback loads these images without rerunning Earth Engine. To refresh the source rasters, run `research/.venv/bin/python research/download_dynamic_world_maps.py` with Earth Engine access, then rebuild the frames with `research/.venv/bin/python tools/build_static_landcover_frames.py`. OpenStreetMap tiles and the Leaflet library load over the network.
+
+For deployment, host the API over HTTPS, set `EARTHPULSE_ALLOWED_ORIGINS` to the dashboard origin, and point `window.EARTHPULSE_API_BASE` in `index.html` to the API's public base URL.
 
 ---
 
