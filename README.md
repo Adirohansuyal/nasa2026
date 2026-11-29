@@ -447,7 +447,14 @@ For **Flood / Excess Runoff**, the first example shows the district exposure map
 
 For **Drought / Water Stress**, the second example shows the same district comparison for a different rule. The amber map encodes drought-signal intensity, while the ranking reports the districts with the strongest combined exposure. The ranking can change between hazards because each hazard uses its own signal rule and score inputs.
 
-The **District Footprints** panel in the third example gives a compact map outline for each district, alongside its rank, score, exposed-month count, and mean intensity. It supports quick comparison across all 13 districts; a high score means stronger relative exposure within this dashboard's scoring system, not a probability of drought, flood, or damage.
+The **District Footprints** panel gives a compact map outline for each district, alongside its rank, score, exposed-month count, and mean intensity. It supports quick comparison across all 13 districts; a high score means stronger relative exposure within this dashboard's scoring system, not a probability of drought, flood, or damage.
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="images/anomaly-district-footprints.png" alt="District footprint cards ranked by drought and water-stress exposure" width="100%"><br><sub>District footprints · drought / water-stress exposure</sub></td>
+<td align="center" width="50%"><img src="images/anomaly-heat-wave-exposure.png" alt="Heat-wave and thermal-stress exposure map and district ranking" width="100%"><br><sub>District exposure map · heat wave / thermal stress</sub></td>
+</tr>
+</table>
 
 #### How the detector works
 
