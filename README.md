@@ -383,6 +383,14 @@ The output is a district map and comparison table for 13 districts, with variabl
 
 <p align="center"><img src="images/Uttarakhand Trend Detection Framework.png" alt="Uttarakhand district-level trend detection framework" width="850"></p>
 
+#### Seasonal Mann–Kendall Test for District-Level Environmental Trend Detection
+
+*Non-parametric assessment of monotonic trends in environmental time series*
+
+EARTHPULSE-X uses the Mann–Kendall test to assess the direction and statistical significance of trends in monthly district-level LST, NDVI, SMAP soil moisture, and GPM precipitation. The test compares observations over time to determine whether values show a consistent increasing or decreasing pattern. Where seasonal effects matter, corresponding calendar months are compared across years. The test statistic (**S**), standardised **Z-score**, and **p-value** describe the trend evidence. Mann–Kendall assesses whether a trend is present and its direction; Sen’s slope, described above, estimates its rate of change.
+
+<p align="center"><img src="images/Mann%E2%80%93Kendall%20Environmental%20Trend%20Infographic.png" alt="Seasonal Mann–Kendall environmental trend analysis" width="850"></p>
+
 
 ---
 
