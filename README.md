@@ -235,6 +235,31 @@ The Trends page applies the same comparative method to land-surface temperature 
 
 Sen’s slope does not, by itself, correct missing data or seasonal dependence. The 12-month mean is a visual smoother; it does not replace seasonal adjustment or statistical tests. Trend direction and slope should be interpreted alongside the page’s significance results, data coverage, and the limits of the observation record.
 
+#### Reading the seasonal anomaly comparison
+
+![Trend Detective standardized seasonal anomalies for five Earth-system signals](images/trend-detective-seasonal-anomalies.jpg)
+
+These aligned panels show whether each signal is unusually high or low for that time of year. The page first calculates a separate baseline for each calendar month (all Januaries, all Februaries, and so on), subtracts the matching month’s baseline from each observation, then centers and divides those departures by that signal’s standard deviation. Values are therefore shown in standard-deviation units (σ), so temperature, vegetation, soil moisture, and precipitation can be compared by how unusual they are relative to their own seasonal patterns—not by their raw physical values.
+
+The **grey band** (−0.5σ to +0.5σ) marks the chart’s near-normal range. A **red area** is above +0.5σ; a **blue area** is below −0.5σ. Read each row independently, then compare the timing of excursions: signals rising or falling in the same months co-occurred, but that alone does not show that one caused another. The ±0.5σ band is a visual guide, not a statistical-significance threshold.
+
+```mermaid
+flowchart TD
+    A[Monthly regional or district means<br/>LST · NDVI · SMAP AM/PM · GPM] --> B[Group observations by calendar month]
+    B --> C[Calculate each month's long-term baseline<br/>Jan with Jan · Feb with Feb · etc.]
+    A --> D[Subtract the matching calendar-month baseline]
+    C --> D
+    D --> E[Standardize each signal's departures<br/>in standard-deviation units σ]
+    E --> F[Plot five signals on aligned timelines]
+    F --> G{Departure from zero}
+    G -->|−0.5σ to +0.5σ| H[Grey band · near normal]
+    G -->|Above +0.5σ| I[Red · higher than its seasonal norm]
+    G -->|Below −0.5σ| J[Blue · lower than its seasonal norm]
+    H --> K[Compare timing across rows<br/>co-occurrence is not causation]
+    I --> K
+    J --> K
+```
+
 ### Land Cover Research — District Distribution, Maps, and Trends
 
 The Land Cover page combines annual district-level class-area estimates, year-to-year maps, and trend summaries for Uttarakhand. Its classification source is Google Dynamic World V1, derived from Copernicus Sentinel-2 imagery—not a NASA land-cover product. Use the year and district controls to explore how mapped classes and their estimated areas vary across the state.
