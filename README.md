@@ -431,6 +431,51 @@ An earlier export was generated in Earth Engine, but its map-preview layers show
 
 ---
 
+### 6. Anomalies — Anomaly and Hazard Intelligence
+
+#### Physics-informed anomaly intelligence for multi-variable environmental risk detection
+
+*Integrating satellite-derived indicators and spatial analysis for environmental anomaly assessment*
+
+The Anomaly Intelligence page examines unusual satellite-observed conditions across Uttarakhand using monthly LST, NDVI, SMAP morning/evening soil moisture, and GPM precipitation records. It applies six multi-sensor hazard rules—flood/excess runoff, drought/water stress, heat wave, vegetation loss, cold stress, and compound anomalies—and summarizes detected pixel-level events by month and district.
+
+#### Reading the district exposure panels
+
+The selected-hazard panel begins with four summary cards: regional months triggered, districts with detected exposure, the highest-ranked district, and its risk score. The map colors districts by the selected hazard's intensity or score; the adjacent ranking orders districts by the dashboard's risk score. Hovering over a district shows its score, exposed months, mean anomaly intensity in standard-deviation units (σ), and worst month.
+
+For **Flood / Excess Runoff**, the first example shows the district exposure map and ranking. In the screenshot, all 13 districts have exposure in four regional trigger months; Almora ranks highest with a score of 100/100. These are outputs for the selected hazard and period, not a general flood forecast.
+
+For **Drought / Water Stress**, the second example shows the same district comparison for a different rule. The amber map encodes drought-signal intensity, while the ranking reports the districts with the strongest combined exposure. The ranking can change between hazards because each hazard uses its own signal rule and score inputs.
+
+The **District Footprints** panel in the third example gives a compact map outline for each district, alongside its rank, score, exposed-month count, and mean intensity. It supports quick comparison across all 13 districts; a high score means stronger relative exposure within this dashboard's scoring system, not a probability of drought, flood, or damage.
+
+#### How the detector works
+
+```mermaid
+flowchart LR
+    A[Monthly satellite signals<br/>LST · NDVI · SMAP AM/PM · GPM] --> B[Standardize observations<br/>against the historical record]
+    B --> C[Apply six hazard-specific<br/>multi-sensor rules]
+    C --> D[Flag pixel-level events<br/>and triggered months]
+    D --> E[Summarize by district<br/>frequency · intensity · worst month]
+    E --> F[Rank and map exposure<br/>with hazard-specific score]
+    F --> G[Inspect district footprints<br/>and month-by-month records]
+```
+
+The catalogue cards show how often each hazard rule triggered regionally. Selecting a card updates the district map, ranking, footprints, reasons, and month-by-month and district tables. District scores combine exposure frequency and mean signal intensity, with a hazard-specific geographic multiplier for selected hazards. Thus map color and ranking are summaries of the detector's inputs, not independent measurements of impacts on the ground.
+
+| Component | Role in the dashboard |
+|:---|:---|
+| Standardized satellite anomalies | Express unusual observations relative to the signal's historical variability. |
+| Hazard rules | Combine variable thresholds into flood, drought, heat, vegetation-loss, cold-stress, or compound event flags. |
+| Mean / maximum intensity | Summarize the strength of flagged satellite signals in σ units. |
+| District exposure score | Combines exposed-month frequency, signal intensity, and (for selected hazards) a geographic multiplier to rank districts. |
+
+<p align="center"><img src="images/EarthPulse-X Anomaly Intelligence Infographic.png" alt="EarthPulse-X anomaly intelligence framework infographic" width="850"></p>
+
+The infographic presents the broader physics-informed concept. In the current browser dashboard, the implemented detector is based on the six hazard rules and district summaries described above; it does not run a P-CAST spatial transformer or calculate a weighted Composite Drought Index (CDI). SMAP morning and evening values are used as separate signals; a standalone diurnal difference, ΔSM = SM<sub>day</sub> − SM<sub>night</sub>, is not currently shown as a detector input. The risk score is an anomaly-monitoring index—not a disaster probability, forecast, official warning, or measured impact—and should be validated against independent observations before operational interpretation.
+
+---
+
 ### 9. Causal Discovery — Methodology
 
 The Causal Discovery page explores how four monthly satellite signals move together across Uttarakhand and whether a change in one signal is associated with a change in another signal in a later month.
