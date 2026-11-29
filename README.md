@@ -98,9 +98,9 @@ Together, these stages form an auditable workflow: choose signals, quantify chan
 
 The project harmonizes the selected observations to monthly NetCDF grids in the EPSG:6933 equal-area projection, then derives district summaries using Uttarakhand boundary polygons. This common analysis grid supports comparison across products; resampling does not increase the native spatial detail of a source product. Quality screening and valid-observation coverage remain relevant to every derived estimate.
 
----
 
 ---
+
 
 ## 📸 Project Screenshots
 
@@ -382,7 +382,7 @@ An earlier export was generated in Earth Engine, but its map-preview layers show
 
 ---
 
-### 🔗 Causal Discovery — Methodology
+### 9. Causal Discovery — Methodology
 
 The Causal Discovery page explores how four monthly satellite signals move together across Uttarakhand and whether a change in one signal is associated with a change in another signal in a later month.
 
@@ -569,9 +569,9 @@ Physical plausibility bounds (LST 250–330 K, SMAP 0–0.60 m³/m³), cross-sen
 
 > All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
 
----
 
 ---
+
 
 ## 🤖 AI Stack
 
