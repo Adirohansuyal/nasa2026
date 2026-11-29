@@ -584,7 +584,14 @@ if len(valid_vals) > 0:
 # TEMPORAL HISTORY
 # ──────────────────────────────────────────────────────────────
 
-section_header("Temporal History", "📈", "10-year regional monthly time series")
+section_header("Long-term Trend Analysis", "📈", "10-year regional monthly time series · OLS and Sen’s slope")
+
+st.markdown(
+    "Monthly regional means summarize valid satellite pixels across Uttarakhand. "
+    "Ordinary Least Squares (OLS) estimates the long-term direction and rate of change; "
+    "Sen’s slope provides a robust comparison. The lines describe overall trends across "
+    "seasonal variation for LST, NDVI, soil moisture, and precipitation."
+)
 
 regional_map = {
     "Land Surface Temperature": ("lst_strict_mean", "LST", "K"),
@@ -603,6 +610,19 @@ trend_fig = trend_timeseries(
     height=400,
 )
 st.plotly_chart(trend_fig, use_container_width=True)
+
+with st.expander("How the trend analysis works"):
+    st.markdown(
+        "For each variable, monthly regional means are fitted against time. "
+        "The OLS coefficient gives the estimated change per month, while Sen’s slope "
+        "checks the direction using the median of pairwise slopes. Together, they make "
+        "long-term environmental patterns easier to compare across sensors."
+    )
+    st.image(
+        "images/Generalised Earth-System Trend Analysis Flowchart.png",
+        caption="Generalised Earth-system trend analysis workflow",
+        use_container_width=True,
+    )
 
 # ──────────────────────────────────────────────────────────────
 # DATASET METADATA
