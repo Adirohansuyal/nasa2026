@@ -158,6 +158,12 @@ The same broad sequence—quality-aware input selection, temporal aggregation, r
 
 Across signals, the page supports a consistent spatial comparison without implying identical measurement physics or native resolution. A 9 km cell represents an area summary of available input observations, not a new 9 km measurement from every sensor. Cloud gaps, terrain, retrieval uncertainty, differing overpass times, and spatial aggregation can affect the resulting patterns and trends.
 
+### Spatiotemporal trend analysis using OLS
+
+EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional means to estimate the direction and rate of long-term change in MODIS LST, NDVI, SMAP soil moisture, and GPM IMERG precipitation across Uttarakhand. The Earth Observation page pairs the selected-month regional-mean signal with the full time-series trend, making short-term movement and longer-term patterns visible together. Sen’s slope is also shown as a robust trend comparison.
+
+![Generalised Earth-system trend analysis workflow](<images/Generalised Earth-System Trend Analysis Flowchart.png>)
+
 ---
 
 ## 📸 Project Screenshots

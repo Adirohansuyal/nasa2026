@@ -398,6 +398,44 @@ def render_observation_timeline():
         st.info("No valid pixels are available yet to plot a regional mean for this month.")
     st.caption(f"{len(visible_history)} month{'s' if len(visible_history) != 1 else ''} in playback · gold marker = selected month")
 
+    section_header("Long-term Trend Analysis", "📈", "10-year regional monthly series · OLS and Sen’s slope")
+    st.markdown(
+        "Monthly regional means summarize valid satellite pixels across Uttarakhand. "
+        "OLS estimates the long-term direction and rate of change; Sen’s slope provides "
+        "a robust comparison across seasonal variation for LST, NDVI, soil moisture, and precipitation."
+    )
+    regional_map = {
+        "Land Surface Temperature": ("lst_strict_mean", "LST", "K"),
+        "Vegetation Index (NDVI)": ("ndvi_strict_mean", "NDVI", ""),
+        "Morning Soil Moisture": ("smap_am_strict_mean", "SMAP AM", "m³/m³"),
+        "Evening Soil Moisture": ("smap_pm_strict_mean", "SMAP PM", "m³/m³"),
+        "Precipitation": ("gpm_monthly_precipitation_mean", "GPM", "mm"),
+    }
+    reg_col, reg_label, reg_unit = regional_map[selected_var_label]
+    trend_fig = trend_timeseries(
+        df, "date", reg_col,
+        label=reg_label, unit=reg_unit,
+        show_ols=True, show_sens=True,
+        height=400,
+    )
+    st.plotly_chart(
+        trend_fig,
+        width="stretch",
+        key=f"eo_long_term_trend_{selected_var}_{quality_key}",
+        alt=f"Long-term regional trend for {selected_var_label}",
+    )
+    with st.expander("How the trend analysis works"):
+        st.markdown(
+            "For each variable, monthly regional means are fitted against time. "
+            "The OLS coefficient estimates change per month; Sen’s slope uses the "
+            "median of pairwise slopes as a robust comparison."
+        )
+        st.image(
+            "images/Generalised Earth-System Trend Analysis Flowchart.png",
+            caption="Generalised Earth-system trend analysis workflow",
+            use_container_width=True,
+        )
+
     section_header(
         "Observation Validity Map",
         "✅",
@@ -579,50 +617,6 @@ if len(valid_vals) > 0:
         yaxis_title="Pixel Count",
     )
     st.plotly_chart(fig_hist, use_container_width=True)
-
-# ──────────────────────────────────────────────────────────────
-# TEMPORAL HISTORY
-# ──────────────────────────────────────────────────────────────
-
-section_header("Long-term Trend Analysis", "📈", "10-year regional monthly time series · OLS and Sen’s slope")
-
-st.markdown(
-    "Monthly regional means summarize valid satellite pixels across Uttarakhand. "
-    "Ordinary Least Squares (OLS) estimates the long-term direction and rate of change; "
-    "Sen’s slope provides a robust comparison. The lines describe overall trends across "
-    "seasonal variation for LST, NDVI, soil moisture, and precipitation."
-)
-
-regional_map = {
-    "Land Surface Temperature": ("lst_strict_mean", "LST", "K"),
-    "Vegetation Index (NDVI)": ("ndvi_strict_mean", "NDVI", ""),
-    "Morning Soil Moisture": ("smap_am_strict_mean", "SMAP AM", "m³/m³"),
-    "Evening Soil Moisture": ("smap_pm_strict_mean", "SMAP PM", "m³/m³"),
-    "Precipitation": ("gpm_monthly_precipitation_mean", "GPM", "mm"),
-}
-
-reg_col, reg_label, reg_unit = regional_map[selected_var_label]
-
-trend_fig = trend_timeseries(
-    df, "date", reg_col,
-    label=reg_label, unit=reg_unit,
-    show_ols=True, show_sens=True,
-    height=400,
-)
-st.plotly_chart(trend_fig, use_container_width=True)
-
-with st.expander("How the trend analysis works"):
-    st.markdown(
-        "For each variable, monthly regional means are fitted against time. "
-        "The OLS coefficient gives the estimated change per month, while Sen’s slope "
-        "checks the direction using the median of pairwise slopes. Together, they make "
-        "long-term environmental patterns easier to compare across sensors."
-    )
-    st.image(
-        "images/Generalised Earth-System Trend Analysis Flowchart.png",
-        caption="Generalised Earth-system trend analysis workflow",
-        use_container_width=True,
-    )
 
 # ──────────────────────────────────────────────────────────────
 # DATASET METADATA
