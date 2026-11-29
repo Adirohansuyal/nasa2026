@@ -137,7 +137,7 @@ The project harmonizes the selected observations to monthly NetCDF grids in the 
 
 ---
 
-## Browser Dashboard — Page Guide
+## `index.html` — Browser Dashboard Pages
 
 | # | Website navigation item | What It Does |
 |:--:|:---|:---|
@@ -152,7 +152,7 @@ The project harmonizes the selected observations to monthly NetCDF grids in the 
 | 9 | **Causal Discovery** | Time-lagged signal relationships with statistical controls |
 | 10 | **Global live Monitoring** | Opens the global satellite monitoring view |
 
-The sections below follow the navigation in `index.html`. The Streamlit research workbench is a separate app, launched with `streamlit run app.py`; its pages are listed in the next page guide.
+The page sections below follow the navigation order in `index.html`.
 
 ---
 
@@ -346,6 +346,23 @@ flowchart LR
 
 ---
 
+#### Key Findings
+
+| Variable | Trend | Annual Rate | Significance |
+|:---|:---:|:---|:---|
+| 🌡️ Land Surface Temperature | **↓ Decreasing** | −0.173 K / year | ✅ FDR p = 0.003 |
+| 🌿 Vegetation (NDVI) | **↑ Increasing** | +0.00314 / year | ✅ FDR p ≈ 1.5 × 10⁻⁶ |
+| 💧 Soil Moisture AM | No significant trend | — | ⚪ Not significant |
+| 💧 Soil Moisture PM | No significant trend | — | ⚪ Not significant |
+| 🌧️ Precipitation | No significant trend | — | ⚪ Not significant |
+
+> All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
+
+
+---
+
+---
+
 #### NDVI Greening Attribution to Tree Cover, Grass, and Shrub/Scrub
 
 Rising NDVI indicates increasing vegetation greenness, but does not identify the vegetation type. To investigate whether greening pixels are labelled as tree cover, grass, or shrub/scrub, EARTHPULSE-X includes an exploratory Google Earth Engine workflow using 10 m source imagery: [`tools/forest_grass_attribution_gee.js`](tools/forest_grass_attribution_gee.js).
@@ -496,39 +513,7 @@ Use these links as a starting point for investigation — they tell you *where t
 
 ---
 
-## Streamlit Research Workbench — Page Guide
-
-The Streamlit app has its own sidebar navigation and page modules under `pages/`.
-
-| # | Streamlit page | Main purpose |
-|:--:|:---|:---|
-| 1 | **Mission Control** | Interactive four-stage UG-ESI workflow |
-| 2 | **Earth Observation** | Satellite maps, observation validity, and quality comparison |
-| 3 | **Trend Detective** | Multi-variable trends, seasonal anomalies, and district analysis |
-| 4 | **Anomaly Intelligence** | District-level spatial and temporal anomaly views |
-| 5 | **Interaction Network** | FDR-corrected relationships among environmental variables |
-| 6 | **Physics & Uncertainty** | Physical plausibility, coverage, and uncertainty diagnostics |
-| 7 | **AI Scientist** | Evidence-grounded research chat and explanations |
-| 8 | **Predictive Intelligence** | Environmental forecasts using AR-Fourier and VAR models |
-| 9 | **Early Warning System** | Multi-sensor hazard indicators and historical checks |
-| 10 | **Causal Discovery** | Time-lagged partial-correlation analysis |
-
-### Early Warning System — 6-Hazard Validation
-
-| Hazard | Sensor pattern |
-|:---|:---|
-| 🌊 Flood | GPM high + SMAP high (saturated soil + heavy rain) |
-| 🏜️ Drought | GPM low + SMAP low + LST high |
-| 🔥 Heat wave | LST high, SMAP near normal |
-| 🍂 Vegetation loss | NDVI low + LST high + SMAP low |
-| ❄️ Cold stress | LST anomalously low in warm season (Apr–Sep) |
-| ⚡ Compound | Three or more sensors anomalous at the same time |
-
-**Chamoli 2021 historical check:** The February 7, 2021 glacial outburst flood near Tapovan is used to examine what monthly satellite observations could and could not resolve. It is a retrospective plausibility check, not a substitute for event-scale ground truth.
-
----
-
-## Shared Research Methods and Findings
+## Shared Research Methods
 
 ### Scientific Rigor — What Sets This Apart
 
@@ -556,22 +541,6 @@ Interaction graph edges are flagged as "potentially spurious" when the partial c
 Physical plausibility bounds (LST 250–330 K, SMAP 0–0.60 m³/m³), cross-sensor diurnal consistency checks (SMAP AM vs PM), and sensitivity analysis under strict vs. relaxed quality thresholds.
 
 ---
-
-### Key Findings
-
-| Variable | Trend | Annual Rate | Significance |
-|:---|:---:|:---|:---|
-| 🌡️ Land Surface Temperature | **↓ Decreasing** | −0.173 K / year | ✅ FDR p = 0.003 |
-| 🌿 Vegetation (NDVI) | **↑ Increasing** | +0.00314 / year | ✅ FDR p ≈ 1.5 × 10⁻⁶ |
-| 💧 Soil Moisture AM | No significant trend | — | ⚪ Not significant |
-| 💧 Soil Moisture PM | No significant trend | — | ⚪ Not significant |
-| 🌧️ Precipitation | No significant trend | — | ⚪ Not significant |
-
-> All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
-
-
----
-
 
 ## 🤖 AI Stack
 
