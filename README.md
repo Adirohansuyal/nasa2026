@@ -1,22 +1,4 @@
-<p align="center">
-  <img src="assets/Space_Apps_2026_Logo_OG.jpg" alt="NASA Space Apps 2026" width="150"/>
-</p>
-
-<br/>
-
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1a3a5c,100:0d47a1&height=220&section=header&text=EarthPulse-X&fontSize=62&fontColor=ffffff&fontAlignY=40&fontAlign=50&desc=Uncertainty-Guided%20Earth%20System%20Intelligence&descAlignY=60&descSize=19&descColor=90caf9&animation=fadeIn&fontFamily=Nunito" width="100%"/>
-</p>
-
-<p align="center">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Blue_Marble_rotating.gif/200px-Blue_Marble_rotating.gif" alt="Revolving Earth — NASA Blue Marble" width="110"/>
-</p>
-
-<p align="center">
-  <sub>🛰️ &nbsp;<b>NASA International Space Apps Challenge 2026</b>&nbsp; · &nbsp;<i>"Be An Earth System Trend Detective"</i>&nbsp; · &nbsp;Uttarakhand, India</sub>
-</p>
-
-<br/>
+<p align="center"><img src="images/earthpulse-readme-banner.jpg" alt="EarthPulse-X — Uncertainty-Guided Earth System Intelligence, NASA Space Apps Challenge 2026, Uttarakhand, India. Collage of project images." width="100%"></p>
 
 <p align="center">
   <a href="https://thunderous-otter-920a93.netlify.app/">
@@ -41,13 +23,6 @@
   &nbsp;
   <img src="https://img.shields.io/badge/Spatial%20Records-50%2C449%2B-2e7d32?style=flat-square"/>
 </p>
-
-<br/>
-
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d47a1,50:1a3a5c,100:0d1117&height=80&section=footer" width="100%"/>
-</p>
-
 
 ---
 
