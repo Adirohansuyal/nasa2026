@@ -223,6 +223,18 @@ Badrinath provides a Himalayan case study for examining how local atmospheric co
 
 ---
 
+### Comparative Trend Estimation Using OLS and Sen’s Slope
+
+#### Robust temporal trend assessment across Earth-system variables
+
+![Trend Detective monthly NDVI observations, 12-month mean, OLS, and Sen slope](images/trend-detective-ndvi-timeseries.jpg)
+
+![Earth-system trend estimation workflow](<images/Earth-System Trend Estimation Infographic.png>)
+
+The Trends page applies the same comparative method to land-surface temperature (LST), vegetation index (NDVI), SMAP soil moisture, and GPM precipitation. Faint lines show monthly regional observations; the bright line shows the 12-month mean, which makes the slower pattern easier to see. OLS fits a linear regression to estimate the overall rate and direction of change. Sen’s slope takes the median of pairwise slopes, giving a robust estimate that is less sensitive to extreme values. Comparing the two helps show whether the estimated trend is sensitive to outliers.
+
+Sen’s slope does not, by itself, correct missing data or seasonal dependence. The 12-month mean is a visual smoother; it does not replace seasonal adjustment or statistical tests. Trend direction and slope should be interpreted alongside the page’s significance results, data coverage, and the limits of the observation record.
+
 ### Land Cover Research — District Distribution, Maps, and Trends
 
 The Land Cover page combines annual district-level class-area estimates, year-to-year maps, and trend summaries for Uttarakhand. Its classification source is Google Dynamic World V1, derived from Copernicus Sentinel-2 imagery—not a NASA land-cover product. Use the year and district controls to explore how mapped classes and their estimated areas vary across the state.
