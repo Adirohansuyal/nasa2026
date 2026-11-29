@@ -135,12 +135,6 @@ The analysis uses NASA mission products distributed through the relevant NASA da
 
 The cited pages describe the mission product families and their native sampling. Exact collection/version, band, temporal window, and quality policy should be recorded with each exported dataset, because these can differ between product versions and analysis runs. The common 9 km grid is a harmonized analysis scale; it does not give finer information than the source product contains.
 
-### Observation Validity Map
-
-![Observation Validity Map infographic](<images/Observation Validity Map Infographic.png>)
-
-The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
-
 ### LST example: from MODIS observations to a regional map and trend
 
 ![Uttarakhand land-surface temperature map visualization](assets/how-much-changing-map.png)
@@ -167,6 +161,12 @@ Across signals, the page supports a consistent spatial comparison without implyi
 ### Spatiotemporal trend analysis using OLS
 
 EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional means to estimate the direction and rate of long-term change in MODIS LST, NDVI, SMAP soil moisture, and GPM IMERG precipitation across Uttarakhand. The Earth Observation page pairs the selected-month regional-mean signal with the full time-series trend, making short-term movement and longer-term patterns visible together. Sen’s slope is also shown as a robust trend comparison.
+
+#### Observation Validity Map
+
+![Observation Validity Map infographic](<images/Observation Validity Map Infographic.png>)
+
+The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
 
 ![Generalised Earth-system trend analysis workflow](<images/Generalised Earth-System Trend Analysis Flowchart.png>)
 
