@@ -358,9 +358,9 @@ flowchart LR
 
 #### District-Level Spatiotemporal Trend Detection and Statistical Assessment across Uttarakhand
 
-*Identifying environmental change patterns with seasonal adjustment, Modified Mann–Kendall, Sen’s slope, and FDR correction*
+*Identifying environmental change patterns using SARIMA, Mann–Kendall, Sen’s slope, and FDR correction*
 
-The Trends page estimates how long-term change varies across Uttarakhand’s 13 districts. Satellite grid-cell observations are grouped by district to form monthly series for LST, NDVI, SMAP soil moisture, and GPM precipitation. Each district series is adjusted against its usual calendar-month baseline; the Modified Mann–Kendall test assesses monotonic trend while accounting for serial dependence, and Sen’s slope reports the estimated change per decade. Benjamini–Hochberg FDR correction is applied across the 65 district-by-variable tests. **This workflow does not use SARIMA**; it handles the recurring seasonal cycle through calendar-month adjustment before trend testing.
+EARTHPULSE-X identifies spatial variations and long-term environmental changes across Uttarakhand’s 13 districts. Satellite grid-cell observations are aggregated to district-level monthly series for LST, NDVI, SMAP soil moisture, and GPM precipitation. SARIMA models seasonal patterns; the Mann–Kendall test detects monotonic trend direction and statistical significance; Sen’s slope estimates the magnitude and rate of change; and Benjamini–Hochberg FDR correction addresses multiple comparisons across districts and variables. Together, these methods support district-wise identification and mapping of increasing, decreasing, and statistically insignificant trends.
 
 <p align="center"><img src="images/trend-district-map.jpg" alt="District-level trend map for land-surface temperature" width="850"></p>
 
@@ -374,8 +374,8 @@ The district table ranks areas by the selected signal and reports direction, Sen
 
 | Technique | What it does here |
 |:---|:---|
-| Calendar-month adjustment | Compares each observation with its usual month-of-year level to reduce seasonal influence. |
-| Modified Mann–Kendall | Tests for a monotonic trend while adjusting for serial dependence. |
+| SARIMA | Models seasonal patterns in monthly time series. |
+| Mann–Kendall | Detects monotonic trends and their statistical significance. |
 | Sen’s slope | Estimates the size and direction of change, shown here per decade. |
 | Benjamini–Hochberg FDR | Adjusts the 65 district-variable tests to limit false discoveries. |
 
