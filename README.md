@@ -475,6 +475,14 @@ The Connections page explores whether environmental signals tend to vary togethe
 </tr>
 </table>
 
+<p align="center"><img src="images/connection-haldwani-kathgodam-summary.png" alt="Haldwani source rainfall and Kathgodam vegetation response summary, with anomaly and historical pattern scores" width="100%"></p>
+
+**How to read this example**
+
+In the selected example, Haldwani rainfall in December 2019 was **+2.96σ** above its usual December level. The nearby Kathgodam vegetation reading one month later, in January 2020, was **+0.90σ** above its usual January level. The locations are **5.9 km apart**, and each value summarizes **9 satellite grid cells within 15 km** of its location. The displayed measurements are **+79.484 mm/month** for Haldwani rainfall and **+0.026 index** for Kathgodam vegetation.
+
+The **+0.34 past pattern score**, calculated from 125 past months at this one-month timing, indicates a mild tendency for these two signals to move in the same direction in historical comparisons. It gives context for the selected pair of readings: Haldwani had unusually high rainfall, and Kathgodam vegetation was also above its usual level the following month. This is an example of a nearby, lagged association; it does not show that Haldwani rainfall caused the Kathgodam vegetation reading or quantify a causal effect.
+
 **Research-level explanation**
 
 EARTHPULSE-X investigates inter-regional environmental interactions among Haldwani, Ramnagar and Rudrapur using satellite-derived LST, NDVI, SMAP soil moisture and GPM precipitation observations. The framework examines how changes in one location are associated with subsequent environmental responses in neighbouring locations. Through spatial interaction modelling and lag-based analysis, it aims to quantify the direction, magnitude and temporal delay of these relationships. For instance, changes in temperature or vegetation conditions in Haldwani can be examined against corresponding changes in Ramnagar and Rudrapur to determine whether measurable regional responses exist. This approach helps identify spatial dependencies and understand how environmental variations are distributed across connected geographical regions.
