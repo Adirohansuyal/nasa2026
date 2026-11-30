@@ -768,7 +768,7 @@ allowed_origins = [
     if origin.strip()
 ]
 
-app = Starlette(routes=[Route("/health", health, methods=["GET"]), Route("/api/explain", explain, methods=["POST"]), Route("/api/forecast/point", forecast_point, methods=["GET"]), Route("/api/forecast/global", forecast_global, methods=["GET"]), Route("/api/geocode/reverse", reverse_geocode, methods=["GET"]), Route("/api/firms/events", firms_events, methods=["GET"]), Route("/api/monitor/{source}", monitor_feed, methods=["GET"]), Route("/api/landcover/map-timeline", landcover_map_timeline, methods=["POST"])])
+app = Starlette(routes=[Route("/health", health, methods=["GET"]), Route("/api/health", health, methods=["GET"]), Route("/api/explain", explain, methods=["POST"]), Route("/api/forecast/point", forecast_point, methods=["GET"]), Route("/api/forecast/global", forecast_global, methods=["GET"]), Route("/api/geocode/reverse", reverse_geocode, methods=["GET"]), Route("/api/firms/events", firms_events, methods=["GET"]), Route("/api/monitor/{source}", monitor_feed, methods=["GET"]), Route("/api/landcover/map-timeline", landcover_map_timeline, methods=["POST"])])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
