@@ -842,7 +842,7 @@ This zoom capability is not just visual — it connects the abstract alert data 
 
 Beyond real-time monitoring, the **Forecast & Outlook** tab delivers forward-looking model guidance directly from NASA's operational prediction systems. The globe switches to a forecast-colored view — each dot on the globe represents a NASA model grid point, colored by the selected forecast variable:
 
-<p align="center"><img src="images/global-forecast-outlook.png" alt="EarthPulse-X Forecast & Outlook — globe colored by NASA GEOS-CF PM₂.₅ forecast with hundreds of colored grid points, alongside location forecast cards showing 0.00 mm 3-hour precipitation, 124 µg/m³ PM₂.₅, and NASA LHASA landslide hazard value 0.001060 for the selected grid point" width="900"></p>
+<p align="center"><img src="images/forecast.png" alt="EarthPulse-X Forecast & Outlook — globe colored by NASA GEOS-CF PM₂.₅ forecast with hundreds of colored grid points, alongside location forecast cards showing 0.00 mm 3-hour precipitation, 124 µg/m³ PM₂.₅, and NASA LHASA landslide hazard value 0.001060 for the selected grid point" width="900"></p>
 
 | Model | Variable | Coverage | Horizon |
 |:---|:---|:---|:---|
