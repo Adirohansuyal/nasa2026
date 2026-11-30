@@ -755,6 +755,124 @@ Vercel serves the API endpoints as serverless functions. They can pause between 
 
 ---
 
+### 10. Global Live Monitoring — EarthPulse Live Event Radar
+
+#### Real-Time Earth Anomaly Detection and Future Threat Forecasting
+
+EARTHPULSE-X goes beyond Uttarakhand: its **Global Live Monitoring** view connects to live satellite feeds and near-real-time event databases to track, identify, and forecast Earth-system anomalies — volcanoes, forest fires, droughts, floods, earthquakes, and more — as they unfold anywhere on the planet.
+
+The dashboard is powered by **EarthPulse · Live Event Radar**, which ingests global sources refreshed every few hours:
+
+| Feed | Coverage | Refresh |
+|:---|:---|:---|
+| **NASA FIRMS** | Wildfire hotspots (thermal detections) | Past 24 hours |
+| **GDACS** | Multi-hazard event alerts — floods, earthquakes, cyclones, droughts, volcanoes | Past 7 days |
+| **USGS** | Earthquake magnitude and depth | Past 7 days |
+| **OpenAQ** | City-level air-pollution measurements (PM2.5, PM10, gases) | Live monitoring stations |
+| **NASA MODIS** | 3-day floodwater expansion (observed satellite water surface) | Near real-time |
+| **Sentinel-2 / TROPOMI** | Global NO₂ satellite layer | Daily column data |
+
+#### What the Live Event Radar Shows
+
+The radar panel classifies every incoming event by hazard type and severity. Three alert levels — **RED** (high impact), **ORANGE** (significant), **GREEN** (lower alert) — are applied consistently across all event categories, making it easy to prioritize at a glance.
+
+<p align="center"><img src="images/global-live-monitoring-dashboard.png" alt="EarthPulse-X Global Live Monitoring — Live Event Radar dashboard showing worldwide hazard categories, fire hotspots, earthquake counts, and pollution spike status" width="900"></p>
+
+At the time of this screenshot, the radar reported:
+- **71,018 FIRMS fire hotspot detections** in the past 24 hours — status: **ACTIVE**
+- **2,156 earthquake events** in the past 7 days — status: GREEN
+- **19 flood-risk reported events** in the past 7 days
+- **2 severe storm events** — status: Green
+- Volcanic activity and pollution spike monitors running — no current alerts at that moment
+
+Hazard categories monitored include **Earthquakes, Tsunamis, Cyclones & severe storms, Floods, Volcanoes, Wildfires, Air pollution, Droughts,** and **Landslides** — each sourced from the most authoritative real-time feed for that hazard type.
+
+#### Worldwide Drought Monitoring in Real Time
+
+One of the most critical capabilities is global drought tracking. The system pulls drought alerts from GDACS and displays them region by region across the entire planet — letting users see at a single glance which parts of the world are under active drought stress and at what severity.
+
+The list below shows **13 simultaneous drought alerts** active at the time of data capture, spanning six continents:
+
+<details>
+<summary><strong>Active Global Drought Alerts (expand to view full list)</strong></summary>
+
+| Severity | Region |
+|:---|:---|
+| 🟢 GREEN | Drought in Madagascar |
+| 🟢 GREEN | Drought in United States |
+| 🟢 GREEN | Drought in Brunei, Indonesia, Cambodia, Laos, Malaysia, Papua New Guinea, Philippines, Singapore, Vietnam |
+| 🟠 ORANGE | Drought in Aruba, Brazil, Colombia, Costa Rica, French Guiana, Guyana, Panama, Suriname, Venezuela |
+| 🟢 GREEN | Drought in Angola, DR Congo, Republic of Congo, Cameroon, Gabon, Equatorial Guinea |
+| 🟢 GREEN | Drought in Brazil |
+| 🟢 GREEN | Drought in Bangladesh, Bhutan, China, India, Laos, Myanmar, Nepal, Vietnam |
+| 🟢 GREEN | Drought in New Zealand |
+| 🟠 ORANGE | Drought across Central & Eastern Europe (Albania, Austria, Bosnia, Belgium, Bulgaria, Belarus, Czech Republic, Germany, Denmark, Spain, France, Croatia, Hungary, Ireland, Italy, Liechtenstein, Luxembourg, Montenegro, Poland, Romania, Serbia, Sweden, Slovenia, Slovakia, Ukraine) |
+| 🟠 ORANGE | Drought in Belize, Costa Rica, Cuba, Dominican Republic, Guatemala, Honduras, Mexico, Nicaragua, El Salvador, United States |
+| 🟠 ORANGE | Drought in Burundi, DR Congo, Central African Republic, Cameroon, Eritrea, Ethiopia, Kenya, Rwanda, Sudan, South Sudan, Chad, Tanzania, Uganda |
+| 🟢 GREEN | Drought in China, Kazakhstan, Mongolia |
+| 🟢 GREEN | Drought in India |
+
+</details>
+
+#### Worldwide Drought Alert List
+
+The sidebar enumerates every active drought event pulled from GDACS with its alert severity. At a glance, a user can read which countries are affected and at what impact level, before even looking at the map.
+
+<p align="center"><img src="images/global-drought-list.png" alt="Global drought alert list showing 13 simultaneous active drought events across six continents — Madagascar, United States, Southeast Asia, South America, Africa, Europe, Central America, and India — with GREEN and ORANGE severity labels from GDACS" width="750"></p>
+
+The 13 active drought entries shown span six continents: Africa, North America, Asia, South America, Europe, and Oceania. Four carry **ORANGE** severity (Central America/Mexico/US, South America/Caribbean, East Africa/Horn of Africa, and Central/Eastern Europe) — meaning significant human or agricultural impact is estimated by GDACS. The rest are **GREEN** lower alerts, still tracked but not yet at critical thresholds.
+
+#### Globe Visualization — Drought Locations Pinned Worldwide
+
+Every event in the alert list is simultaneously pinned on the **interactive 3D globe**. When drought monitoring is active, colored pins mark each affected region: **orange pins** for ORANGE-severity events and **green pins** for lower-alert areas. Users can rotate the globe to any angle and hover over a pin to see the alert label instantly.
+
+<p align="center"><img src="images/global-drought-globe.png" alt="Interactive 3D globe showing worldwide drought pin locations — orange pins mark significant drought events across Central America and the Amazon basin, green pins mark lower-alert areas including the United States" width="700"></p>
+
+The Americas view shown here displays ORANGE-severity drought pins over Central America and the northern Amazon basin alongside a GREEN pin for the United States, illustrating how the system differentiates impact levels spatially across a continent.
+
+#### Zoom In — Satellite View at Any Location
+
+Clicking any event pin on the globe automatically flies the camera to that location and switches to live **high-resolution satellite imagery**. The view transitions from the full 3D globe all the way down to roughly 56 km above ground, revealing terrain, vegetation, rivers, and land-use patterns at the drought-affected location.
+
+<p align="center"><img src="images/global-drought-zoom.png" alt="Zoomed-in satellite view at 56.1 km altitude showing dense forest cover, agricultural patches, rivers, and the drought event green pin marker at the United States location" width="900"></p>
+
+This zoom capability is not just visual — it connects the abstract alert data to the actual landscape on the ground. A user investigating a drought event can see river systems, forest coverage, and agricultural land at the affected coordinates, without leaving the dashboard. The altitude shown here (56.1 km) gives a regional overview; the user can continue zooming further for finer detail.
+
+#### NASA Global Forecast & Outlook
+
+Beyond real-time monitoring, the **Forecast & Outlook** tab delivers forward-looking model guidance directly from NASA's operational prediction systems. The globe switches to a forecast-colored view — each dot on the globe represents a NASA model grid point, colored by the selected forecast variable:
+
+<p align="center"><img src="images/global-forecast-outlook.png" alt="EarthPulse-X Forecast & Outlook — globe colored by NASA GEOS-CF PM₂.₅ forecast with hundreds of colored grid points, alongside location forecast cards showing 0.00 mm 3-hour precipitation, 124 µg/m³ PM₂.₅, and NASA LHASA landslide hazard value 0.001060 for the selected grid point" width="900"></p>
+
+| Model | Variable | Coverage | Horizon |
+|:---|:---|:---|:---|
+| **NASA GEOS-FP** | Global precipitation rate | Global grid (10° × 15° sampled) | +3 hours, +6 hours |
+| **NASA GEOS-CF** | Air quality — PM₂.₅ and atmospheric pollutants | Global | 5 days |
+| **NASA LHASA** | Landslide hazard (rainfall + soil moisture + terrain) | 60°S to 60°N | Daily |
+
+The globe in this view is colored by the selected forecast layer. In the screenshot, **NASA GEOS-CF PM₂.₅** is active — each of 408 global grid points is colored by forecast PM₂.₅ concentration (blue = <5 µg/m³ clean air, yellow-orange = moderate, red = 75+ µg/m³ hazardous). Clicking any point on the globe inspects the nearest model grid cell and reports its forecast value.
+
+For the selected point (Global model grid: 30.00°N, 120.00°E):
+- **NASA next 3-hour precipitation:** 0.00 mm
+- **NASA +6h PM₂.₅:** 124 µg/m³
+- **NASA LHASA landslide hazard:** Today 0.001060 · Tomorrow 0.001060
+
+**Important:** NASA model guidance is not an evacuation instruction. For immediate danger, follow official local warnings and emergency services.
+
+#### Why This Matters
+
+| Capability | Real-World Value |
+|:---|:---|
+| Live fire hotspot feed (71K+ detections / 24 h) | Enables forest-fire early warning at global scale |
+| Simultaneous multi-hazard monitoring | One dashboard covers earthquakes, droughts, floods, volcanoes, cyclones — no switching between services |
+| Globe-to-ground zoom | Connects abstract alert data to real terrain in seconds |
+| NASA forecast integration | Bridges observed anomalies with what comes next — not just what is happening now |
+| Severity classification (RED / ORANGE / GREEN) | Prioritizes attention without requiring expert knowledge of each data feed |
+
+The Global Live Monitoring view transforms EARTHPULSE-X from a regional analysis tool into a **planetary Earth-system intelligence platform** — one that watches the whole Earth in real time, identifies anomalies as they emerge, and uses NASA's operational forecast models to anticipate what those anomalies may mean in the coming hours and days.
+
+---
+
 ## 📁 Project Structure
 
 ```
