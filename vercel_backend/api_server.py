@@ -261,7 +261,6 @@ async def monitor_feed(request: Request):
             if source == "openaq":
                 from concurrent.futures import ThreadPoolExecutor
                 from datetime import datetime, timezone, timedelta
-                from urllib.parse import urlencode
 
                 try:
                     lat, lon = float(request.query_params["lat"]), float(request.query_params["lon"])
