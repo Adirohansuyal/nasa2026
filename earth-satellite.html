@@ -601,8 +601,8 @@
         if(runId!==fireNameRequestId)return;
         if(!data.name)throw new Error(data.error||'No place name returned');
         if(globalFeedRows.indexOf(row)<0)globalFeedRows.push(row);
-        row.place='Near '+data.name;row.title=row.hotspotCount+' FIRMS hotspots · '+data.name;
-        if(row.entity){row.entity.name=row.title;row.entity.label.text=row.title+'\nNear '+data.name;row.entity.description=row.title+'<br>NASA FIRMS · '+row.hotspotCount+' detections in a 2° grid cell<br>Near '+data.name+'<br>'+data.attribution;}
+        row.place=data.name;row.title=row.hotspotCount+(row.hotspotCount===1?' hotspot':' hotspots')+' · '+data.name;
+        if(row.entity){row.entity.name=row.title;row.entity.label.text=row.title;row.entity.description=row.title+'<br>NASA FIRMS · '+row.hotspotCount+' detections in a 2° grid cell<br>'+data.name+'<br>'+data.attribution;}
         completed++;renderGlobalRows();
       }).catch(function(err){if(runId===fireNameRequestId){failed++;row.place='Place name unavailable · '+row.place;renderGlobalRows();console.warn('FIRMS place lookup failed',row.geocodeLat,row.geocodeLon,err);}})
         .finally(function(){if(runId!==fireNameRequestId)return;fireStatus.textContent='NASA FIRMS · '+completed+'/'+pending.length+' hotspot locations named'+(failed?' · '+failed+' lookup failed':'')+' · detections are not confirmation of a ground fire.';if(index+1<pending.length)setTimeout(function(){resolveAt(index+1);},1100);else fireStatus.textContent+=' · Place names © OpenStreetMap contributors';});
