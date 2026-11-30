@@ -726,7 +726,10 @@ async def explain(request: Request) -> JSONResponse:
         return JSONResponse({"error": "The explanation prompt is missing or too long."}, status_code=400)
 
     try:
-        from openrouter_client import explain_text
+        try:
+            from .openrouter_client import explain_text
+        except ImportError:
+            from openrouter_client import explain_text
 
         answer = await run_in_threadpool(
             explain_text,
