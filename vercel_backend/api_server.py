@@ -120,7 +120,12 @@ async def forecast_point(request: Request) -> JSONResponse:
         cf_lon_index = round(((lon + 180) % 360) / .25)
         geosfp = f"{NASA_GEOSFP_GRID}?prectot[1][{lat_index}][{lon_index}]"
         geoscf = f"{NASA_GEOSCF_GRID}?pm25_rh35[6][0][{lat_index}][{cf_lon_index}]"
-        weather_values, air_values = await run_in_threadpool(_nasa_ascii_grid, geosfp), await run_in_threadpool(_nasa_ascii_grid, geoscf)
+        async def _safe_fetch(url):
+            try:
+                return await asyncio.wait_for(run_in_threadpool(_nasa_ascii_grid, url), timeout=25)
+            except (asyncio.TimeoutError, HTTPError, URLError, TimeoutError, ValueError, UnicodeDecodeError):
+                return []
+        weather_values, air_values = await asyncio.gather(_safe_fetch(geosfp), _safe_fetch(geoscf))
         rain_value = weather_values[0] * 10800 if weather_values and math.isfinite(weather_values[0]) else None
         pm_value = air_values[0] if air_values and math.isfinite(air_values[0]) else None
         return JSONResponse({"lat": lat, "lon": lon, "rainMm3h": rain_value,
@@ -138,10 +143,16 @@ async def forecast_global(request: Request) -> JSONResponse:
     if request.query_params.get("refresh") != "1" and _global_forecast_cache["payload"] is not None and time.time() - float(_global_forecast_cache["at"]) < 900:
         return JSONResponse(_global_forecast_cache["payload"])
     try:
+        async def _safe_fetch_global(url):
+            try:
+                return await asyncio.wait_for(run_in_threadpool(_nasa_ascii_grid, url), timeout=40)
+            except (asyncio.TimeoutError, HTTPError, URLError, TimeoutError, ValueError, UnicodeDecodeError):
+                return []
         # Both layers are sampled on a shared 10° × 15° global grid.
-        rain = await run_in_threadpool(_nasa_ascii_grid, f"{NASA_GEOSFP_GRID}?prectot[1][40:40:680][0:48:1104]")
-        # GEOS-CF: hourly global composition forecast, sampled at ~10° globally.
-        pm25 = await run_in_threadpool(_nasa_ascii_grid, f"{NASA_GEOSCF_GRID}?pm25_rh35[6][0][40:40:680][0:60:1380]")
+        rain, pm25 = await asyncio.gather(
+            _safe_fetch_global(f"{NASA_GEOSFP_GRID}?prectot[1][40:40:680][0:48:1104]"),
+            _safe_fetch_global(f"{NASA_GEOSCF_GRID}?pm25_rh35[6][0][40:40:680][0:60:1380]"),
+        )
         points = []
         for i, lat_index in enumerate(range(40, 681, 40)):
             for j, lon_index in enumerate(range(0, 1105, 48)):
