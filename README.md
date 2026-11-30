@@ -495,38 +495,44 @@ The framework quantifies the direction and strength of inter-regional associatio
 
 **A. Seasonal Z-Score**
 
-\[
+$$
 Z_{v,t}=\frac{X_{v,t}-\mu_{v,m}}{\sigma_{v,m}}
-\]
+$$
 
 **B. Lagged cross-correlation**
 
-\[
+$$
 r_{XY}(k)=\operatorname{Corr}(X_t,Y_{t+k})
-\]
+$$
 
 **C. Interaction strength**
 
-\[
+$$
 W_{ij}=r_{ij}(k^*)
-\]
+$$
 
 Here, \(k^*\) is the selected lag with the strongest statistically supported association.
 
 **Final workflow**
 
-```mermaid
-flowchart TB
-  subgraph upper[ ]
-    direction LR
-    A["1 · Spatial extraction and aggregation<br/>Haldwani, Ramnagar, Rudrapur"] --> B["2 · Multi-variable time-series construction<br/>LST, NDVI, SMAP, GPM"] --> C["3 · SARIMA seasonal modelling<br/>Estimate expected seasonal behaviour"]
-  end
-  C --> D
-  subgraph lower[ ]
-    direction RL
-    D["4 · Seasonal Z-Score analysis<br/>Identify unusual monthly deviations"] --> E["5 · Lagged interaction analysis<br/>Compare locations across monthly lags"] --> F["6 · Statistical assessment and network construction<br/>Direction, strength, lag, significance"]
-  end
-```
+<table>
+<tr>
+<td align="center" width="32%"><strong>1 · Spatial extraction and aggregation</strong><br>Haldwani, Ramnagar and Rudrapur</td>
+<td align="center" width="4%">→</td>
+<td align="center" width="32%"><strong>2 · Multi-variable time-series</strong><br>LST, NDVI, SMAP and GPM</td>
+<td align="center" width="4%">→</td>
+<td align="center" width="28%"><strong>3 · SARIMA seasonal modelling</strong><br>Estimate expected seasonal behaviour</td>
+</tr>
+<tr>
+<td align="center"><strong>6 · Statistical assessment and network</strong><br>Direction, strength, lag and significance</td>
+<td align="center">←</td>
+<td align="center"><strong>5 · Lagged interaction analysis</strong><br>Compare locations across monthly lags</td>
+<td align="center">←</td>
+<td align="center"><strong>4 · Seasonal Z-Score analysis</strong><br>Identify unusual monthly deviations</td>
+</tr>
+</table>
+
+<p align="center"><sub>Workflow snakes across the first row, turns down at step 3, then runs right-to-left across the second row.</sub></p>
 
 <p align="center"><img src="images/EARTHPULSE-X Regional Environmental Network.png" alt="Regional environmental interaction network and analysis workflow for Haldwani, Ramnagar, and Rudrapur" width="100%"></p>
 
