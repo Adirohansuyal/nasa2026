@@ -101,7 +101,7 @@ The project harmonizes the selected observations to monthly NetCDF grids in the 
 <tr>
 <td colspan="2" align="center">
   <a href="https://thunderous-otter-920a93.netlify.app/">
-    <img src="https://img.shields.io/badge/🚀_OPEN_EARTHPULSE--X_LIVE_DASHBOARD-Visit_the_deployed_app-0f766e?style=for-the-badge&labelColor=102a36" alt="Open the EARTHPULSE-X live dashboard"/>
+    <img src="https://img.shields.io/badge/OPEN_EARTHPULSE_LIVE_DASHBOARD-Visit_the_deployed_app-0f766e?style=for-the-badge&labelColor=102a36" alt="Open the EARTHPULSE-X live dashboard"/>
   </a><br/><br/>
   <sub>Explore the deployed Earth system intelligence dashboard</sub>
 </td>
