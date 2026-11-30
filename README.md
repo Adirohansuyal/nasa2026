@@ -921,7 +921,7 @@ nasa2026/
 
 ---
 
-## 👨‍🚀 Team
+## Team
 
 <p align="center">
   <img src="https://img.shields.io/badge/NASA_Space_Apps_Challenge-2026-0B3D91?style=for-the-badge&logo=nasa&logoColor=white" alt="NASA Space Apps 2026"/>
@@ -937,25 +937,25 @@ nasa2026/
       <img src="assets/aditya_corporate.png" alt="Aditya Suyal" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #4A90D9; box-shadow:0 4px 15px rgba(74,144,217,0.4);"/><br/><br/>
       <strong>Aditya Suyal</strong><br/>
-      <sub>🛰️ Lead & Researcher</sub>
+      <sub>Lead & Researcher</sub>
     </td>
     <td align="center" style="padding: 16px 20px;">
       <img src="assets/gaurav_negi.jpeg" alt="Gaurav Negi" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #00BCD4; box-shadow:0 4px 15px rgba(0,188,212,0.4);"/><br/><br/>
       <strong>Gaurav Negi</strong><br/>
-      <sub>🎨 Web Designer</sub>
+      <sub>Web Designer</sub>
     </td>
     <td align="center" style="padding: 16px 20px;">
       <img src="assets/Nisha_Kumari.jpeg" alt="Nisha Kumari" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #E91E63; box-shadow:0 4px 15px rgba(233,30,99,0.4);"/><br/><br/>
       <strong>Nisha Kumari</strong><br/>
-      <sub>📋 Project Manager & Presenter</sub>
+      <sub>Project Manager & Presenter</sub>
     </td>
     <td align="center" style="padding: 16px 20px;">
       <img src="assets/ritesh.jpeg" alt="Ritesh" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #FF9800; box-shadow:0 4px 15px rgba(255,152,0,0.4);"/><br/><br/>
       <strong>Ritesh</strong><br/>
-      <sub>🖥️ Co-Designer & Developer</sub>
+      <sub>Co-Designer & Developer</sub>
     </td>
   </tr>
 </table>
@@ -971,10 +971,6 @@ nasa2026/
 <p align="center">
   <a href="https://thunderous-otter-920a93.netlify.app/">
     <img src="https://img.shields.io/badge/🚀%20LIVE%20DEMO-Open%20EarthPulse--X-00c853?style=for-the-badge&labelColor=0d1f2d" alt="Live Demo"/>
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/Adirohansuyal/nasa2026">
-    <img src="https://img.shields.io/badge/💻%20SOURCE%20CODE-View%20on%20GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"/>
   </a>
 </p>
 
