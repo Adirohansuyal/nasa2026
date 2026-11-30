@@ -502,7 +502,7 @@ $$
 **B. Lagged cross-correlation**
 
 $$
-r_{XY}(k)=\operatorname{Corr}(X_t,Y_{t+k})
+\rho_s(k)=\text{corr}(\text{rank}(X_t),\text{rank}(Y_{t+k}))
 $$
 
 **C. Interaction strength**
