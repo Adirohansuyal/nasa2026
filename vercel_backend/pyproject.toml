@@ -1,0 +1,12 @@
+[project]
+name = "earthpulse-x-api"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+  "starlette==1.10.0",
+  "python-dotenv==1.2.4",
+  "requests==2.34.2",
+]
+
+[tool.vercel]
+entrypoint = "vercel_entrypoint:app"

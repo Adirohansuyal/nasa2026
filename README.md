@@ -738,7 +738,20 @@ python -m http.server 5500
 
 Open `http://localhost:5500`. Land Cover → District trends uses pre-rendered, class-colored WebP frames in `assets/landcover_frames/`; playback loads these images without rerunning Earth Engine. To refresh the source rasters, run `research/.venv/bin/python research/download_dynamic_world_maps.py` with Earth Engine access, then rebuild the frames with `research/.venv/bin/python tools/build_static_landcover_frames.py`. OpenStreetMap tiles and the Leaflet library load over the network.
 
-For deployment, host the API over HTTPS, set `EARTHPULSE_ALLOWED_ORIGINS` to the dashboard origin, and point `window.EARTHPULSE_API_BASE` in `index.html` to the API's public base URL.
+#### Deploy the lightweight API on Vercel
+
+The serverless API lives in `vercel_backend/` so Vercel installs only the API dependencies, not the full Streamlit and geospatial stack.
+
+1. Import this repository into Vercel and set **Root Directory** to `vercel_backend`.
+2. Add the environment variables needed by the endpoints you use:
+   - `EARTHPULSE_ALLOWED_ORIGINS`: the exact public origin serving `index.html` (for example, `https://your-dashboard.pages.dev`).
+   - `FIRMS_MAP_KEY`: required for NASA FIRMS fire monitoring.
+   - `OPENAQ_API_KEY`: required for OpenAQ air-quality monitoring.
+   - `OPENROUTER_API_KEY`: required for AI explanations; `OPENROUTER_MODEL` is optional.
+3. Deploy, then open `https://<your-vercel-domain>/health`; a working deployment returns `{"ok":true,...}`.
+4. Replace the API URL assigned to `window.EARTHPULSE_API_BASE` in `index.html` with the Vercel domain, then redeploy the dashboard. The Vercel API package omits `/api/landcover/map-timeline`; the dashboard uses its pre-rendered land-cover frames instead.
+
+Vercel serves the API endpoints as serverless functions. They can pause between requests, so the first request after idle may take longer. Keep API keys in Vercel environment settings; do not put them in `index.html`.
 
 ---
 
