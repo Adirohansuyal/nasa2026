@@ -226,7 +226,6 @@ async def monitor_feed(request: Request):
     try:
         def get_feed():
             if source == "lhasa":
-                from urllib.parse import urlencode
                 try:
                     lat, lon = float(request.query_params["lat"]), float(request.query_params["lon"])
                 except (KeyError, TypeError, ValueError):
