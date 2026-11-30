@@ -462,28 +462,24 @@ The infographic presents the broader physics-informed concept. In the current br
 
 #### Spatial Interaction Network and Quantification of Inter-Regional Environmental Impacts
 
-*Assessing the magnitude, direction, and temporal lag of environmental changes across Haldwani, Ramnagar, and Rudrapur*
+*Assessing the Magnitude, Direction and Temporal Lag of Environmental Changes Across Haldwani, Ramnagar and Rudrapur.*
 
 The Connections page explores whether environmental signals tend to vary together across time and nearby locations. Its interaction network compares five monthly satellite signals—LST, NDVI, SMAP morning soil moisture, SMAP evening soil moisture, and GPM precipitation—using Spearman rank correlations at selected time lags. Filters let readers inspect lag, minimum association strength, and whether results pass Benjamini–Hochberg false-discovery-rate (FDR) correction. The graph, correlation matrix, and relationship table summarize direction, strength, sample size, and adjusted significance. These are observed associations; they do not demonstrate that one signal or place caused another to change.
 
 #### Place-to-place comparison: does a Haldwani signal show up nearby?
 
-The exploratory local comparison fixes Haldwani as the source and lets readers select Kathgodam, Rudrapur, or Ramnagar as the nearby location. It compares a chosen Haldwani signal with a nearby satellite reading in the same month, one month later, or two months later. The screenshots show the controls and one example, followed by the historical lag comparison and map.
-
 <table>
 <tr>
-<td align="center" width="50%"><img src="images/connection-haldwani-nearby-controls.png" alt="Haldwani nearby-place comparison controls and selected December 2019 example" width="100%"><br><sub>Choose nearby place, satellite signals, month, and lag</sub></td>
-<td align="center" width="50%"><img src="images/connection-haldwani-nearby-results.png" alt="Historical lag association chart and Haldwani–Kathgodam comparison map" width="100%"><br><sub>Historical same-direction scores and the 15 km comparison areas</sub></td>
+<td align="center" width="50%"><img src="images/connection-haldwani-nearby-controls.png" alt="Haldwani nearby-place comparison controls" width="100%"><br><sub>Place-to-place comparison controls</sub></td>
+<td align="center" width="50%"><img src="images/connection-haldwani-nearby-results.png" alt="Lag comparison chart and Haldwani–Kathgodam comparison-area map" width="100%"><br><sub>Lag comparison and nearby analysis areas</sub></td>
 </tr>
 </table>
 
-In the displayed example, Haldwani rainfall (GPM) in **2019-12** is **+2.96σ** from its usual December level. Kathgodam vegetation greenness (MODIS NDVI) in **2020-01** is **+0.90σ** from its usual January level; the locations are about **5.9 km** apart. “σ from usual” is calculated against each grid cell’s historical values for the same calendar month, so it expresses how unusual a reading is for that place and season.
+**Research-level explanation**
 
-The lag chart compares the pair across past months using Spearman’s rank correlation: **+0.27** for the same month, **+0.34** at a one-month lag, and **+0.19** at a two-month lag. The one-month value indicates a mild historical same-direction association in this example. The selected month’s map shows Haldwani source cells in gold, nearby readings below their usual level in blue, and readings above usual in coral. Dashed circles mark the **15 km** analysis windows. Because Kathgodam lies close to Haldwani, those windows overlap substantially; the satellite grid is also coarser than town boundaries.
+EARTHPULSE-X investigates inter-regional environmental interactions among Haldwani, Ramnagar and Rudrapur using satellite-derived LST, NDVI, SMAP soil moisture and GPM precipitation observations. The framework examines how changes in one location are associated with subsequent environmental responses in neighbouring locations. Through spatial interaction modelling and lag-based analysis, it aims to quantify the direction, magnitude and temporal delay of these relationships. For instance, changes in temperature or vegetation conditions in Haldwani can be examined against corresponding changes in Ramnagar and Rudrapur to determine whether measurable regional responses exist. This approach helps identify spatial dependencies and understand how environmental variations are distributed across connected geographical regions.
 
 <p align="center"><img src="images/Haldwani’s Environmental Influence Network.png" alt="Conceptual spatial interaction analysis among Haldwani, Ramnagar, and Rudrapur" width="850"></p>
-
-The infographic illustrates the broader Haldwani–Ramnagar–Rudrapur interaction concept. In the current browser comparison, the implemented method uses calendar-month-specific anomaly scores and Spearman rank correlations for lags of zero to two months. The infographic’s SARIMA and causality-test boxes are conceptual workflow elements; this comparison does not run those steps or establish causal impacts. Treat the results as exploratory associations that can guide further investigation.
 
 ---
 
