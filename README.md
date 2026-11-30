@@ -460,9 +460,9 @@ The infographic presents the broader physics-informed concept. In the current br
 
 ### 7. Connections — Spatial Interaction Network
 
-#### Spatial Interaction Network and Quantification of Inter-Regional Environmental Impacts
+#### Regional Environmental Interaction Network and Lag-Based Anomaly Analysis
 
-*Assessing the Magnitude, Direction and Temporal Lag of Environmental Changes Across Haldwani, Ramnagar and Rudrapur.*
+*Quantifying the Direction, Magnitude and Temporal Lag of Environmental Associations Across Haldwani, Ramnagar and Rudrapur.*
 
 The Connections page explores whether environmental signals tend to vary together across time and nearby locations. Its interaction network compares five monthly satellite signals—LST, NDVI, SMAP morning soil moisture, SMAP evening soil moisture, and GPM precipitation—using Spearman rank correlations at selected time lags. Filters let readers inspect lag, minimum association strength, and whether results pass Benjamini–Hochberg false-discovery-rate (FDR) correction. The graph, correlation matrix, and relationship table summarize direction, strength, sample size, and adjusted significance. These are observed associations; they do not demonstrate that one signal or place caused another to change.
 
@@ -485,9 +485,52 @@ The **+0.34 past pattern score** summarizes 125 historical monthly comparisons�
 
 **Research-level explanation**
 
-EARTHPULSE-X investigates inter-regional environmental interactions among Haldwani, Ramnagar and Rudrapur using satellite-derived LST, NDVI, SMAP soil moisture and GPM precipitation observations. The framework examines how changes in one location are associated with subsequent environmental responses in neighbouring locations. Through spatial interaction modelling and lag-based analysis, it aims to quantify the direction, magnitude and temporal delay of these relationships. For instance, changes in temperature or vegetation conditions in Haldwani can be examined against corresponding changes in Ramnagar and Rudrapur to determine whether measurable regional responses exist. This approach helps identify spatial dependencies and understand how environmental variations are distributed across connected geographical regions.
+EARTHPULSE-X develops a multi-variable spatial interaction framework to investigate how environmental changes in Haldwani are associated with corresponding responses in neighbouring regions, Ramnagar and Rudrapur. Monthly satellite observations of Land Surface Temperature (LST), vegetation index (NDVI), soil moisture (SMAP), and precipitation (GPM IMERG) are spatially extracted and aggregated for each selected location.
 
-<p align="center"><img src="images/Haldwani’s Environmental Influence Network.png" alt="Conceptual spatial interaction analysis among Haldwani, Ramnagar, and Rudrapur" width="850"></p>
+Seasonal ARIMA (SARIMA) is employed to model historical temporal patterns and estimate expected seasonal behaviour for individual environmental variables. Seasonal Z-Score analysis further identifies unusual deviations by comparing observations against historical calendar-month means and standard deviations. These seasonally informed signals are subsequently used in lagged interaction analysis to examine relationships between Haldwani and the two neighbouring locations across different temporal offsets.
+
+The framework quantifies the direction and strength of inter-regional associations, identifies the time lag at which relationships are strongest, and evaluates their statistical significance. The resulting interaction network represents statistically supported environmental relationships, providing insights into regional dependencies and the spatiotemporal distribution of environmental changes across the three locations.
+
+**Mathematical foundation**
+
+**A. Seasonal Z-Score**
+
+\[
+Z_{v,t}=\frac{X_{v,t}-\mu_{v,m}}{\sigma_{v,m}}
+\]
+
+**B. Lagged cross-correlation**
+
+\[
+r_{XY}(k)=\operatorname{Corr}(X_t,Y_{t+k})
+\]
+
+**C. Interaction strength**
+
+\[
+W_{ij}=r_{ij}(k^*)
+\]
+
+Here, \(k^*\) is the selected lag with the strongest statistically supported association.
+
+**Final workflow**
+
+```mermaid
+flowchart TB
+  subgraph upper[ ]
+    direction LR
+    A["1 · Spatial extraction and aggregation<br/>Haldwani, Ramnagar, Rudrapur"] --> B["2 · Multi-variable time-series construction<br/>LST, NDVI, SMAP, GPM"] --> C["3 · SARIMA seasonal modelling<br/>Estimate expected seasonal behaviour"]
+  end
+  C --> D
+  subgraph lower[ ]
+    direction RL
+    D["4 · Seasonal Z-Score analysis<br/>Identify unusual monthly deviations"] --> E["5 · Lagged interaction analysis<br/>Compare locations across monthly lags"] --> F["6 · Statistical assessment and network construction<br/>Direction, strength, lag, significance"]
+  end
+```
+
+<p align="center"><img src="images/EARTHPULSE-X Regional Environmental Network.png" alt="Regional environmental interaction network and analysis workflow for Haldwani, Ramnagar, and Rudrapur" width="100%"></p>
+
+**Implementation note:** the infographic and workflow above describe the broader research framework. In the current place-to-place panel, the recurring pattern score is calculated as a lagged Spearman rank correlation of calendar-month standardized anomalies. That panel does not run SARIMA or calculate statistical significance for the selected Haldwani-to-nearby-place score; interpret it as an exploratory association, not a causal effect.
 
 ---
 
