@@ -382,7 +382,6 @@ async def monitor_feed(request: Request):
                 status = "confirmed" if len(candidates) >= 2 else "possible" if candidates else "none" if pm_sensors else "insufficient_history"
                 return json.dumps({"type": "FeatureCollection", "features": features, "properties": {"place": place, "radiusKm": round(radius/1000), "siteCount": sites, "measurementCount": sum(len(f["properties"]["measurements"]) for f in features), "spike": {"event": "POLLUTION_SPIKE", "status": status, "locations": candidates, "thresholds": {"recentMeanUgM3": 35, "absoluteIncreaseUgM3": 10, "relativeIncrease": 0.5, "crossCheck": "two nearby stations"}}, "latestAt": now.isoformat()}})
             if source == "volcano":
-                import re
                 import unicodedata
                 import xml.etree.ElementTree as ET
                 from datetime import datetime, timezone
