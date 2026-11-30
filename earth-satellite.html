@@ -268,26 +268,48 @@
   });
   viewer.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
-  // ----- Realistic lighting: the sun is where it really is at the clock time -----
+  // ----- Photorealistic 4K lighting -----
   globe.enableLighting = true;
   globe.dynamicAtmosphereLighting = true;
+  globe.dynamicAtmosphereLightingFromSun = true;
   globe.showGroundAtmosphere = true;
-  globe.baseColor = Cesium.Color.fromCssColorString('#02030a');
+  // Deep black space background + visible starfield
+  scene.backgroundColor = new Cesium.Color(0, 0, 0, 1);
+  if(scene.skyBox) scene.skyBox.show = true;
+
+  // Deep black space background
+  globe.baseColor = Cesium.Color.fromCssColorString('#00050f');
+
+  // Sky atmosphere — deep blue limb glow like ISS photos
   scene.skyAtmosphere.show = true;
-  scene.highDynamicRange = false;
-  scene.screenSpaceCameraController.minimumZoomDistance = 3;      // metres above the ground
+  scene.skyAtmosphere.hueShift        =  0.0;
+  scene.skyAtmosphere.saturationShift =  0.3;
+  scene.skyAtmosphere.brightnessShift = -0.1;
+  if(scene.skyAtmosphere.atmosphereLightIntensity !== undefined)
+    scene.skyAtmosphere.atmosphereLightIntensity = 10.0;
+
+  // Ground atmosphere — richer blue halo at the horizon
+  globe.atmosphereHueShift        =  0.0;
+  globe.atmosphereSaturationShift =  0.5;
+  globe.atmosphereBrightnessShift = -0.05;
+  if(globe.atmosphereLightIntensity !== undefined)
+    globe.atmosphereLightIntensity = 10.0;
+  if(globe.atmosphereRayleighCoefficient !== undefined)
+    globe.atmosphereRayleighCoefficient = new Cesium.Cartesian3(5.5e-6, 13.0e-6, 28.4e-6);
+
+  // HDR — wider tonal range, makes sunlit land pop and shadows stay deep
+  scene.highDynamicRange = true;
+
+  scene.screenSpaceCameraController.minimumZoomDistance = 3;
   scene.screenSpaceCameraController.maximumZoomDistance = 4.0e7;
-  // Keep Cesium's native right-drag and pinch controls; wheel zoom is eased below.
   scene.screenSpaceCameraController.zoomEventTypes = [Cesium.CameraEventType.RIGHT_DRAG, Cesium.CameraEventType.PINCH];
-  scene.screenSpaceCameraController.inertiaSpin = 0.84;
+  scene.screenSpaceCameraController.inertiaSpin      = 0.84;
   scene.screenSpaceCameraController.inertiaTranslate = 0.84;
-  scene.screenSpaceCameraController.inertiaZoom = 0.84;
-  // Keep the globe responsive while imagery and terrain tiles stream in.
+  scene.screenSpaceCameraController.inertiaZoom      = 0.84;
+
   globe.maximumScreenSpaceError = 0.8;
   globe.tileCacheSize = 512;
   scene.postProcessStages.fxaa.enabled = false;
-  globe.atmosphereSaturationShift = 0.08;
-  globe.atmosphereBrightnessShift = 0.04;
   globe.terrainExaggeration = 1.18;
   scene.msaaSamples = 1;
 
@@ -309,10 +331,11 @@
     .then(function(provider){
       addDay(provider);
       // Vivid, 4K-quality satellite look: punchy colours, sharp contrast, natural gamma.
-      dayLayer.saturation=1.08;
-      dayLayer.contrast=1.22;
-      dayLayer.gamma=0.88;
-      dayLayer.brightness=1.04;
+      dayLayer.saturation=1.25;
+      dayLayer.contrast=1.35;
+      dayLayer.gamma=0.82;
+      dayLayer.brightness=1.0;
+      dayLayer.hue=0.0;
     })
     .catch(function(){
       addDay(new Cesium.UrlTemplateImageryProvider({url:ESRI+'/tile/{z}/{y}/{x}',maximumLevel:19,credit:ESRI_CREDIT}));
