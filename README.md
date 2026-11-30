@@ -937,25 +937,25 @@ nasa2026/
       <img src="assets/aditya_corporate.png" alt="Aditya Suyal" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #4A90D9; box-shadow:0 4px 15px rgba(74,144,217,0.4);"/><br/><br/>
       <strong>Aditya Suyal</strong><br/>
-      <sub>🛰️ Systems & ML Lead</sub>
+      <sub>🛰️ Lead & Researcher</sub>
     </td>
     <td align="center" style="padding: 16px 20px;">
       <img src="assets/gaurav_negi.jpeg" alt="Gaurav Negi" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #00BCD4; box-shadow:0 4px 15px rgba(0,188,212,0.4);"/><br/><br/>
       <strong>Gaurav Negi</strong><br/>
-      <sub>🌍 Earth Observation</sub>
+      <sub>🎨 Web Designer</sub>
     </td>
     <td align="center" style="padding: 16px 20px;">
       <img src="assets/Nisha_Kumari.jpeg" alt="Nisha Kumari" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #E91E63; box-shadow:0 4px 15px rgba(233,30,99,0.4);"/><br/><br/>
       <strong>Nisha Kumari</strong><br/>
-      <sub>📊 Data Analysis</sub>
+      <sub>📋 Project Manager & Presenter</sub>
     </td>
     <td align="center" style="padding: 16px 20px;">
       <img src="assets/ritesh.jpeg" alt="Ritesh" width="140" height="140"
         style="border-radius:12px; object-fit:cover; border:3px solid #FF9800; box-shadow:0 4px 15px rgba(255,152,0,0.4);"/><br/><br/>
       <strong>Ritesh</strong><br/>
-      <sub>🗺️ Spatial Intelligence</sub>
+      <sub>🖥️ Co-Designer & Developer</sub>
     </td>
   </tr>
 </table>
@@ -967,17 +967,6 @@ nasa2026/
 </p>
 
 ---
-
-<p align="center">
-  <sub>Built with</sub><br/><br/>
-  <img src="https://img.shields.io/badge/🛰️_NASA_Satellite_Data-4_Missions-1a73e8?style=flat-square" alt="NASA Satellite Data"/>
-  &nbsp;
-  <img src="https://img.shields.io/badge/🧪_Rigorous_Statistics-MMK_·_FDR_·_Sen-7b1fa2?style=flat-square" alt="Rigorous Statistics"/>
-  &nbsp;
-  <img src="https://img.shields.io/badge/🤖_Evidence--Grounded_AI-Groq_·_Gemini-00897b?style=flat-square" alt="Evidence-Grounded AI"/>
-</p>
-
-<br/>
 
 <p align="center">
   <a href="https://thunderous-otter-920a93.netlify.app/">
