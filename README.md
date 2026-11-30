@@ -748,7 +748,7 @@ The serverless API lives in `vercel_backend/` so Vercel installs only the API de
    - `FIRMS_MAP_KEY`: required for NASA FIRMS fire monitoring.
    - `OPENAQ_API_KEY`: required for OpenAQ air-quality monitoring.
    - `OPENROUTER_API_KEY`: required for AI explanations; `OPENROUTER_MODEL` is optional.
-3. Deploy, then open `https://<your-vercel-domain>/health`; a working deployment returns `{"ok":true,...}`.
+3. Deploy, then open `https://<your-vercel-domain>/api/health`; a working deployment returns `{"ok":true,...}`.
 4. Replace the API URL assigned to `window.EARTHPULSE_API_BASE` in `index.html` with the Vercel domain, then redeploy the dashboard. The Vercel API package omits `/api/landcover/map-timeline`; the dashboard uses its pre-rendered land-cover frames instead.
 
 Vercel serves the API endpoints as serverless functions. They can pause between requests, so the first request after idle may take longer. Keep API keys in Vercel environment settings; do not put them in `index.html`.
