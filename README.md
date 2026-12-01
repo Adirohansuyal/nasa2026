@@ -758,7 +758,7 @@ For the selected point (Global model grid: 30.00°N, 120.00°E):
 
 **Important:** NASA model guidance is not an evacuation instruction. For immediate danger, follow official local warnings and emergency services.
 
-#### Earthquake Intelligence — Magnitude-Ranked List and Seismic Cluster Detection
+### 🔴 Earthquake Intelligence — Magnitude-Ranked List and Seismic Cluster Detection
 
 The earthquake feed goes beyond listing raw USGS events. Two layers of intelligence are applied every time the feed refreshes:
 
