@@ -26,7 +26,9 @@
 
 ---
 
-## 🟢 Dashboard Navigation — click any button to jump directly to that chapter
+## 🟢 Dashboard Navigation
+
+> Click any button below to jump directly to that chapter.
 
 <table>
 <tr>
@@ -200,7 +202,7 @@ The page sections below follow the navigation order in `index.html`.
 
 ---
 
-### 1. Overview — Live Satellite Orbit Tracker <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 1. Overview — Live Satellite Orbit Tracker <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 The Overview combines current Terra, Aqua, and SMAP positions and ground tracks with an observer location, satellite summaries, and the next pass above a 10° elevation threshold. The pass card reports local start time, peak elevation, duration, and countdown.
 
@@ -218,7 +220,7 @@ Speed can affect sampling time and, for imaging sensors, motion smear relative t
 
 ---
 
-### 2. Explore World Trend — Global Climate Signal Explorer <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 2. Explore World Trend — Global Climate Signal Explorer <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 The Explore World Trend page is a planetary-scale climate-trend dashboard. It lets anyone navigate the entire Earth — continent by continent, country by country, down to the city or district level — and read out how nine atmospheric and surface variables have shifted over the 1980–2025 period. The globe in the centre rotates and re-colours in real time as the selected variable and period change, painting a heat map of rising (warm tones) and falling (cool tones) trends directly on the Earth's surface.
 
@@ -311,7 +313,7 @@ Hovering or scrubbing to any year pauses the animation and shows that year's ano
 
 ---
 
-### 3. Uttarakhand Observation — Multi-Sensor Data and Map Processing <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 3. Uttarakhand Observation — Multi-Sensor Data and Map Processing <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 The Uttarakhand Observation page is the regional data-inspection view. It lets a user choose an environmental signal and month, inspect its spatial pattern over the state, compare valid-pixel coverage and quality-screening options, and review regional or district summaries. The map combines a gridded observation layer with Uttarakhand's state and district boundaries. The boundaries provide geographic context; the raster cells carry the measured or derived signal values.
 
@@ -381,7 +383,7 @@ Badrinath provides a Himalayan case study for examining how local atmospheric co
 
 ---
 
-### 4. Land Cover — District Distribution, Maps, and Trends <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 4. Land Cover — District Distribution, Maps, and Trends <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 The Land Cover page combines annual district-level class-area estimates, year-to-year maps, and trend summaries for Uttarakhand. Its classification source is Google Dynamic World V1, derived from Copernicus Sentinel-2 imagery—not a NASA land-cover product. Use the year and district controls to explore how mapped classes and their estimated areas vary across the state.
 
@@ -444,7 +446,7 @@ The reproducible pipeline is [`research/download_dynamic_world_maps.py`](researc
 
 ---
 
-### 5. Trends — Comparative Estimation Using OLS and Sen’s Slope <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 5. Trends — Comparative Estimation Using OLS and Sen’s Slope <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 ### 🔴 Robust temporal trend assessment across Earth-system variables
 
@@ -570,7 +572,7 @@ An earlier export was generated in Earth Engine, but its map-preview layers show
 
 ---
 
-### 6. Anomalies — Anomaly and Hazard Intelligence <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 6. Anomalies — Anomaly and Hazard Intelligence <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 ### 🔴 Physics-informed anomaly intelligence for multi-variable environmental risk detection
 
@@ -622,7 +624,7 @@ The infographic presents the broader physics-informed concept. In the current br
 
 ---
 
-### 7. Connections — Spatial Interaction Network <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 7. Connections — Spatial Interaction Network <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 ### 🔴 Regional Environmental Interaction Network and Lag-Based Anomaly Analysis
 
@@ -704,7 +706,7 @@ Here, \(k^*\) is the selected lag with the strongest statistically supported ass
 
 ---
 
-### 8. Forecasts — Seasonal Autoregressive Ridge Regression with Uncertainty Bands <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 8. Forecasts — Seasonal Autoregressive Ridge Regression with Uncertainty Bands <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 <p align="center">
   <img src="images/img1.png" alt="EARTHPULSE-X Forecasting Dashboard" width="900"/>
@@ -770,7 +772,7 @@ To improve interpretability, **Forecast Echoes** identify the historical month w
 
 ---
 
-### 8b. Pixel Hotspots — Where Anomalies Cluster <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 8b. Pixel Hotspots — Where Anomalies Cluster <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 <table>
 <tr>
@@ -836,7 +838,7 @@ The example output for NDVI "Higher than usual":
 
 ---
 
-### 9. Causal Discovery — Methodology <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 9. Causal Discovery — Methodology <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 The Causal Discovery page explores how four monthly satellite signals move together across Uttarakhand and whether a change in one signal is associated with a change in another signal in a later month.
 
@@ -950,7 +952,7 @@ Use these links as a starting point for investigation — they tell you *where t
 
 ---
 
-### 10. Global Live Monitoring — EarthPulse Live Event Radar <a href="#dashboard-navigation-click-any-button-to-jump-directly-to-that-chapter"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
+### 10. Global Live Monitoring — EarthPulse Live Event Radar <a href="#-dashboard-navigation"><img src="https://img.shields.io/badge/↑%20Back%20to%20Top-555555?style=flat-square" align="right" alt="Back to Top"/></a>
 
 ### 🔴 Real-Time Earth Anomaly Detection and Future Threat Forecasting
 
