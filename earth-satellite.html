@@ -115,6 +115,15 @@
   .satellite-card p{margin:5px 0 7px;font-size:8px;line-height:1.45;color:#9aa9b8}
   .satellite-card button{width:100%;min-height:25px;padding:4px 6px;font-size:8px;color:#baf5eb;border-color:rgba(99,214,196,.25)}
   .satellite-note{padding-top:5px;font-size:8px;line-height:1.4;color:#8497a8}
+  /* ---- Premium hover tooltip ---- */
+  #globeTooltip{position:fixed;pointer-events:none;z-index:99;display:none;
+    background:linear-gradient(135deg,rgba(8,18,30,.97),rgba(12,24,38,.97));
+    border:1px solid rgba(99,214,196,.45);border-radius:10px;
+    box-shadow:0 8px 32px rgba(0,0,0,.55),0 0 0 1px rgba(99,214,196,.12),inset 0 1px 0 rgba(255,255,255,.06);
+    padding:10px 14px;max-width:280px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #globeTooltip .tt-title{font:650 12px var(--font-ui);color:#edf4f7;line-height:1.35;margin-bottom:4px}
+  #globeTooltip .tt-place{font:400 10px var(--font-ui);color:#8bbfb8;line-height:1.3}
+  #globeTooltip .tt-accent{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;flex-shrink:0}
   .bar{bottom:14px;left:14px;width:calc(50% - 28px);padding:11px 13px;gap:7px;border-radius:13px;background:rgba(8,15,25,.86);box-shadow:0 14px 36px rgba(0,0,0,.32)}
   .bar .row{gap:6px}.bar button{font-size:10px;min-height:32px;padding:6px 9px}.bar label{font-size:10px!important;color:#91a2b2!important}.bar .time{font-size:10px;color:#c5d2dc}
   input[type=range]{accent-color:var(--accent);height:22px}
@@ -238,6 +247,7 @@
   <div class="keyhint" id="keyHint" hidden>Photoreal needs a Google Cloud API key with "Map Tiles API" enabled. It is saved only in this browser.</div>
 </div>
 <div id="fatal"><div id="fatalMsg">Could not load the globe library. This page needs an internet connection.</div></div>
+<div id="globeTooltip"><div style="display:flex;align-items:flex-start;gap:0"><span class="tt-accent" id="ttAccent"></span><div><div class="tt-title" id="ttTitle"></div><div class="tt-place" id="ttPlace"></div></div></div></div>
 
 <script>window.CESIUM_BASE_URL='https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/';</script>
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.119.0/Build/Cesium/Cesium.js"></script>
@@ -274,7 +284,7 @@
   globe.showGroundAtmosphere = true;
   globe.baseColor = Cesium.Color.fromCssColorString('#02030a');
   scene.skyAtmosphere.show = true;
-  scene.highDynamicRange = false;
+  scene.highDynamicRange = true;
   scene.screenSpaceCameraController.minimumZoomDistance = 3;      // metres above the ground
   scene.screenSpaceCameraController.maximumZoomDistance = 4.0e7;
   // Keep Cesium's native right-drag and pinch controls; wheel zoom is eased below.
@@ -282,14 +292,14 @@
   scene.screenSpaceCameraController.inertiaSpin = 0.84;
   scene.screenSpaceCameraController.inertiaTranslate = 0.84;
   scene.screenSpaceCameraController.inertiaZoom = 0.84;
-  // Keep the globe responsive while imagery and terrain tiles stream in.
-  globe.maximumScreenSpaceError = 0.8;
+  // Premium globe rendering — sharp tiles, full anti-aliasing, vivid atmosphere.
+  globe.maximumScreenSpaceError = 0.6;
   globe.tileCacheSize = 512;
-  scene.postProcessStages.fxaa.enabled = false;
-  globe.atmosphereSaturationShift = 0.08;
-  globe.atmosphereBrightnessShift = 0.04;
+  scene.postProcessStages.fxaa.enabled = true;
+  globe.atmosphereSaturationShift = 0.22;
+  globe.atmosphereBrightnessShift = 0.06;
   globe.terrainExaggeration = 1.18;
-  scene.msaaSamples = 1;
+  scene.msaaSamples = 4;
 
   // ----- Imagery -----
   // Daytime: Esri World Imagery, the true-colour satellite and aerial mosaic that goes down to rooftop level.
@@ -308,11 +318,11 @@
   Cesium.ArcGisMapServerImageryProvider.fromUrl(ESRI,{enablePickFeatures:false,maximumLevel:19,credit:ESRI_CREDIT})
     .then(function(provider){
       addDay(provider);
-      // Vivid, 4K-quality satellite look: punchy colours, sharp contrast, natural gamma.
-      dayLayer.saturation=1.08;
-      dayLayer.contrast=1.22;
-      dayLayer.gamma=0.88;
-      dayLayer.brightness=1.04;
+      // Premium satellite look: deep contrast, vivid colours, sharp gamma.
+      dayLayer.saturation=1.18;
+      dayLayer.contrast=1.32;
+      dayLayer.gamma=0.82;
+      dayLayer.brightness=1.06;
     })
     .catch(function(){
       addDay(new Cesium.UrlTemplateImageryProvider({url:ESRI+'/tile/{z}/{y}/{x}',maximumLevel:19,credit:ESRI_CREDIT}));
@@ -376,9 +386,9 @@
   function styleMarkerCluster(entities,cluster){
     var size=entities.length,hex=size>=100?'#ef5d62':size>=25?'#f39b4a':size>=8?'#f2cf62':'#57d3c2';
     cluster.label.show=false;cluster.billboard.show=false;cluster.point.show=true;
-    cluster.point.pixelSize=Math.min(15,7+Math.log2(size)*1.6);
+    cluster.point.pixelSize=Math.min(18,8+Math.log2(size)*2.0);
     cluster.point.color=Cesium.Color.fromCssColorString(hex).withAlpha(.94);
-    cluster.point.outlineColor=Cesium.Color.WHITE.withAlpha(.9);cluster.point.outlineWidth=3;
+    cluster.point.outlineColor=Cesium.Color.WHITE.withAlpha(1.0);cluster.point.outlineWidth=3.5;
     cluster.point.disableDepthTestDistance=Number.POSITIVE_INFINITY;
   }
   eventSource.clustering.clusterEvent.addEventListener(styleMarkerCluster);
@@ -415,7 +425,7 @@
           var eventCategory=gdacsCategory(cat.title||'Other events');eonetRadarCounts[eventCategory]=(eonetRadarCounts[eventCategory]||0)+1;
           var color=hazardColor(eventCategory);
           var place=p.location||p.title||'Location unavailable',title=p.title||'Natural event';
-          var entity=eventSource.entities.add({name:title,properties:{hazardCategory:eventCategory},description:title+'<br>'+eventCategory+'<br>Location: '+place+'<br>Updated: '+eventDate(item.date)+'<br><a href="'+(p.link||'https://eonet.gsfc.nasa.gov/')+'" target="_blank" rel="noopener">NASA EONET event details</a>',position:Cesium.Cartesian3.fromDegrees(pt[0],pt[1],12000),point:{pixelSize:9,color:color,outlineColor:Cesium.Color.WHITE,outlineWidth:2,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title+'\n'+place,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+          var entity=eventSource.entities.add({name:title,properties:{hazardCategory:eventCategory},description:title+'<br>'+eventCategory+'<br>Location: '+place+'<br>Updated: '+eventDate(item.date)+'<br><a href="'+(p.link||'https://eonet.gsfc.nasa.gov/')+'" target="_blank" rel="noopener">NASA EONET event details</a>',position:Cesium.Cartesian3.fromDegrees(pt[0],pt[1],12000),point:{pixelSize:11,color:color,outlineColor:Cesium.Color.WHITE,outlineWidth:2.5,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title+'\n'+place,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
           rows.push({title:title,place:place,category:eventCategory,date:item.date,link:p.link,position:pt,feature:item.feature,entity:entity});
         });
         rows.sort(function(a,b){return new Date(b.date)-new Date(a.date);});
@@ -670,7 +680,38 @@
     camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(point[0],point[1],polys.length?650000:(regionalEvents?250000:1800000)),duration:2});
   }
   var hoverEntity=null;
-  viewer.screenSpaceEventHandler.setInputAction(function(movement){var picked=scene.pick(movement.endPosition),entity=picked&&picked.id&&picked.id.label?picked.id:null;if(hoverEntity&&hoverEntity!==entity)hoverEntity.label.show=false;if(entity)entity.label.show=true;hoverEntity=entity;},Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+  var ttEl=document.getElementById('globeTooltip'),ttTitle=document.getElementById('ttTitle'),ttPlace=document.getElementById('ttPlace'),ttAccent=document.getElementById('ttAccent');
+  viewer.screenSpaceEventHandler.setInputAction(function(movement){
+    var picked=scene.pick(movement.endPosition);
+    var entity=picked&&picked.id&&picked.id.name?picked.id:null;
+    if(entity&&entity.point){
+      var name=entity.name||'';
+      var place='';
+      // Extract place from label text (second line after \n) or description
+      if(entity.label&&entity.label.text){
+        var txt=typeof entity.label.text.getValue==='function'?entity.label.text.getValue():entity.label.text;
+        var parts=txt.split('\n');
+        if(parts.length>1) place=parts.slice(1).join(' · ');
+      }
+      // Dot accent color from entity
+      var ptColor=entity.point.color;
+      var hex='#ffb24a';
+      try{ var c=ptColor.getValue?ptColor.getValue(Cesium.JulianDate.now()):ptColor; hex='rgba('+Math.round(c.red*255)+','+Math.round(c.green*255)+','+Math.round(c.blue*255)+',1)'; }catch(e){}
+      ttTitle.textContent=name;
+      ttPlace.textContent=place;
+      ttAccent.style.background=hex;
+      ttAccent.style.boxShadow='0 0 8px '+hex;
+      var mx=movement.endPosition.x,my=movement.endPosition.y;
+      var tx=mx+18,ty=my-14;
+      if(tx+290>window.innerWidth) tx=mx-300;
+      if(ty<0) ty=my+14;
+      ttEl.style.left=tx+'px';ttEl.style.top=ty+'px';
+      ttEl.style.display='block';
+    } else {
+      ttEl.style.display='none';
+    }
+    hoverEntity=entity;
+  },Cesium.ScreenSpaceEventType.MOUSE_MOVE);
   function loadGlobalFeeds(){
     var requestId=++globalFeedRequestId;
     var apiBase=window.EARTHPULSE_API_BASE||'http://127.0.0.1:8001';
@@ -687,7 +728,7 @@
         fs.forEach(function(f){var p=f.properties||{},pt=globalPoint(f);if(!pt)return;if(regionalEvents&&(pt[0]<77.5||pt[0]>81.1||pt[1]<28.7||pt[1]>31.5))return;var level=String(p.alertlevel||p.alertLevel||'').toLowerCase();if(['red','orange','green'].indexOf(level)<0)level='unknown';levelCounts[level]++;var type=p.eventtype||p.eventType||p.eventtypecode||'',
           title=p.name||p.title||((type||'Hazard')+' '+(p.eventid||p.eventId||'')),category=gdacsCategory(String(type)+' '+title),place=p.country||p.location||'Location unavailable';
           gdacsRadarCounts[category]=(gdacsRadarCounts[category]||0)+1;(gdacsRadarLevels[category]||(gdacsRadarLevels[category]={red:0,orange:0,green:0}))[level]=(gdacsRadarLevels[category][level]||0)+1;
-          var entity=gdacsSource.entities.add({name:title,properties:{hazardCategory:category,alertLevel:level},description:title+'<br>GDACS '+type+' · '+level.toUpperCase()+' impact alert<br>'+place,position:Cesium.Cartesian3.fromDegrees(pt[0],pt[1],20000),point:{pixelSize:13,color:gdacsAlertColor(level),outlineColor:Cesium.Color.WHITE,outlineWidth:2,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title+'\n'+place,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+          var entity=gdacsSource.entities.add({name:title,properties:{hazardCategory:category,alertLevel:level},description:title+'<br>GDACS '+type+' · '+level.toUpperCase()+' impact alert<br>'+place,position:Cesium.Cartesian3.fromDegrees(pt[0],pt[1],20000),point:{pixelSize:14,color:gdacsAlertColor(level),outlineColor:Cesium.Color.WHITE,outlineWidth:2.5,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title+'\n'+place,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
           addFeedRow(category,title,level.toUpperCase()+' impact alert','GDACS',p.url||p.link,pt,f,place,level);if(!selectedCategory||category===selectedCategory)matching++;count++;
         });
         if(!radarData.gdacs||!selectedCategory){radarData.gdacs={};radarData.gdacsLevels={};radarHazardKeys.forEach(function(k){radarData.gdacs[k]=0;radarData.gdacsLevels[k]={red:0,orange:0,green:0};});}
@@ -700,7 +741,7 @@
         if(requestId!==globalFeedRequestId)return;
         var fs=data.features||[];
         var included=0,usgsQuakes=0;fs.forEach(function(f){var p=f.properties||{},c=f.geometry&&f.geometry.coordinates;if(!c)return;if(regionalEvents&&(c[0]<77.5||c[0]>81.1||c[1]<28.7||c[1]>31.5))return;var mag=Number(p.mag)||0;var category=p.tsunami?'Tsunamis':'Earthquakes',place=p.place||'Location unavailable',title=p.title||'Earthquake';if(!p.tsunami)usgsQuakes++;
-          var entity=quakeSource.entities.add({name:title,properties:{hazardCategory:category},description:title+'<br>Magnitude: '+mag.toFixed(1)+' · Depth: '+Number(c[2]).toFixed(1)+' km<br>Tsunami flag: '+(p.tsunami?'yes':'no'),position:Cesium.Cartesian3.fromDegrees(c[0],c[1],Math.max(1000,Number(c[2])*1000)),point:{pixelSize:Math.min(18,7+mag*1.2),color:hazardColor(category),outlineColor:Cesium.Color.WHITE,outlineWidth:2,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title+'\n'+place,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+          var entity=quakeSource.entities.add({name:title,properties:{hazardCategory:category},description:title+'<br>Magnitude: '+mag.toFixed(1)+' · Depth: '+Number(c[2]).toFixed(1)+' km<br>Tsunami flag: '+(p.tsunami?'yes':'no'),position:Cesium.Cartesian3.fromDegrees(c[0],c[1],Math.max(1000,Number(c[2])*1000)),point:{pixelSize:Math.min(20,8+mag*1.4),color:hazardColor(category),outlineColor:Cesium.Color.WHITE,outlineWidth:2.5,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title+'\n'+place,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
           var magBText=mag>=6?'M '+mag.toFixed(1)+' STRONG':mag>=5?'M '+mag.toFixed(1)+' MOD':'M '+mag.toFixed(1);var magBClass='alert-pill '+(mag>=6?'alert-red':mag>=5?'alert-orange':mag>=3?'alert-yellow':'alert-unknown');var rowBText=p.tsunami?'TSUNAMI':magBText,rowBClass=p.tsunami?'alert-pill alert-red':magBClass;var row=addFeedRow(category,'M '+mag.toFixed(1)+' · '+place,new Date(p.time).toLocaleString(),'USGS',p.url,[c[0],c[1],c[2]],f,place,'',rowBText,rowBClass);row._quakeLat=c[1];row._quakeLon=c[0];included++;
         });
         // ---- Cluster detection: tag rows that fall in a repeatedly-hit 50 km grid cell ----
@@ -772,7 +813,7 @@
         lines.forEach(function(line){var c=line.split(','),lat=Number(c[ix.latitude]),lon=Number(c[ix.longitude]);if(!isFinite(lat)||!isFinite(lon))return;
           var confidence=c[ix.confidence]||'not reported',brightness=c[ix.bright_ti4]||c[ix.brightness]||'not reported',place=lat.toFixed(3)+'°, '+lon.toFixed(3)+'°',title='Fire hotspot · '+place,pt=[lon,lat,12000];
           if(region==='world'){var cellLat=Math.floor(lat/2)*2,cellLon=Math.floor(lon/2)*2,key=cellLat+','+cellLon,bin=bins[key]||(bins[key]={lat:0,lon:0,count:0});bin.lat+=lat;bin.lon+=lon;bin.count++;}
-          else{firesSource.entities.add({name:title,properties:{hazardCategory:'Wildfires'},description:title+'<br>NASA FIRMS '+feed.sensor+' · Confidence: '+confidence+'<br>Brightness: '+brightness+'<br>Detection: '+(c[ix.acq_date]||'')+' '+(c[ix.acq_time]||'')+' UTC',position:Cesium.Cartesian3.fromDegrees(lon,lat,12000),point:{pixelSize:8,color:Cesium.Color.ORANGERED,outlineColor:Cesium.Color.WHITE,outlineWidth:2,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+          else{firesSource.entities.add({name:title,properties:{hazardCategory:'Wildfires'},description:title+'<br>NASA FIRMS '+feed.sensor+' · Confidence: '+confidence+'<br>Brightness: '+brightness+'<br>Detection: '+(c[ix.acq_date]||'')+' '+(c[ix.acq_time]||'')+' UTC',position:Cesium.Cartesian3.fromDegrees(lon,lat,12000),point:{pixelSize:10,color:Cesium.Color.ORANGERED,outlineColor:Cesium.Color.WHITE,outlineWidth:2.5,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
             if(region==='uttarakhand'){var b=document.createElement('button');b.type='button';b.className='event-item';b.innerHTML='<strong></strong><small></small>';b.querySelector('strong').textContent=title;b.querySelector('small').textContent=feed.sensor+' · Confidence '+confidence+' · '+(c[ix.acq_date]||'');b.addEventListener('click',function(){zoomToEvent({title:title,category:'Wildfires',position:pt});});document.getElementById('firesList').appendChild(b);}}
           count++;
         });
