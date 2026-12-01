@@ -217,7 +217,7 @@ Where:
 
 The conformal radius is estimated using:
 
-$$\boxed{q_{\alpha} = \operatorname{Quantile}\!\left(|Y_t - \hat{Y}_t|,\ 1 - \alpha\right)}$$
+$$\boxed{q_{\alpha} = \text{Quantile}\left(|Y_t - \hat{Y}_t|,\; 1 - \alpha\right)}$$
 
 For finite-sample split conformal calibration, the adjusted quantile rank is:
 
