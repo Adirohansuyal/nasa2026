@@ -135,7 +135,7 @@ The Overview combines current Terra, Aqua, and SMAP positions and ground tracks 
 
 <p align="center"><img src="images/Screenshot 2026-11-29 at 9.48.57 AM.png" alt="EARTHPULSE-X Overview satellite tracker" width="900"></p>
 
-#### How tracking works
+### 🛰️ How tracking works
 
 The app propagates the bundled CelesTrak orbital elements with **SGP4 in the browser** (`assets/satellite_orbits.js` and the satellite propagation library). It then converts the propagated positions into map coordinates and computes observer elevation over time to find pass windows. The displayed orbit and pass values are calculated locally; no tracking API returns precomputed positions. Accuracy depends on the element epoch, so the interface shows its source and date.
 
@@ -151,7 +151,7 @@ Speed can affect sampling time and, for imaging sensors, motion smear relative t
 
 The Uttarakhand Observation page is the regional data-inspection view. It lets a user choose an environmental signal and month, inspect its spatial pattern over the state, compare valid-pixel coverage and quality-screening options, and review regional or district summaries. The map combines a gridded observation layer with Uttarakhand's state and district boundaries. The boundaries provide geographic context; the raster cells carry the measured or derived signal values.
 
-#### Data provenance
+### 📋 Data provenance
 
 The analysis uses NASA mission products distributed through the relevant NASA data archives. Product families, instruments, and native scales differ, so each signal needs its own conversion and quality interpretation before it can be compared on a common grid.
 
@@ -164,7 +164,7 @@ The analysis uses NASA mission products distributed through the relevant NASA da
 
 The cited pages describe the mission product families and their native sampling. Exact collection/version, band, temporal window, and quality policy should be recorded with each exported dataset, because these can differ between product versions and analysis runs. The common 9 km grid is a harmonized analysis scale; it does not give finer information than the source product contains.
 
-#### LST example: from MODIS observations to a regional map and trend
+### 🌡️ LST example: from MODIS observations to a regional map and trend
 
 <p align="center"><img src="assets/how-much-changing-map.png" alt="Uttarakhand land-surface temperature map visualization" width="850"></p>
 
@@ -181,25 +181,25 @@ The LST workflow proceeds as follows:
 5. **Estimate temporal change.** For each grid cell with sufficient valid monthly observations, fit an OLS model $T_t=\beta_0+\beta_1t+\epsilon_t$. The slope $\beta_1$ expresses the fitted rate of change per unit time. Map the slope to show spatial variation in the estimated trend; report it with coverage and statistical diagnostics before describing a region as warming or cooling.
 6. **Overlay geographic boundaries.** Draw state and district outlines over the georeferenced raster after both layers are aligned to the same map coordinate system. Raster values remain attached to cells; the administrative boundaries are vector overlays for orientation and district-level comparison.
 
-#### Applying the workflow to the other signals
+### 🔄 Applying the workflow to the other signals
 
 The same broad sequence—quality-aware input selection, temporal aggregation, reprojection, common-grid alignment, spatial summaries, map rendering, and time-series analysis—is used for NDVI, SMAP soil moisture, and GPM precipitation. Their science-specific handling differs: NDVI uses vegetation-index scale and quality information; SMAP retains distinct morning/evening soil-moisture observations and retrieval flags; GPM precipitation is accumulated over the month using its precipitation units and product conventions. The MODIS LST scale factor and temperature conversion apply **only to the relevant MODIS LST band**. Product-specific masks, units, and valid-observation counts must be preserved rather than assuming one conversion or quality rule works for every sensor.
 
 Across signals, the page supports a consistent spatial comparison without implying identical measurement physics or native resolution. A 9 km cell represents an area summary of available input observations, not a new 9 km measurement from every sensor. Cloud gaps, terrain, retrieval uncertainty, differing overpass times, and spatial aggregation can affect the resulting patterns and trends.
 
-#### Spatiotemporal trend analysis using OLS
+### 📈 Spatiotemporal trend analysis using OLS
 
 EARTHPULSE-X uses Ordinary Least Squares (OLS) regression on monthly regional means to estimate the direction and rate of long-term change in MODIS LST, NDVI, SMAP soil moisture, and GPM IMERG precipitation across Uttarakhand. The Earth Observation page pairs the selected-month regional-mean signal with the full time-series trend, making short-term movement and longer-term patterns visible together. Sen’s slope is also shown as a robust trend comparison.
 
 <p align="center"><img src="images/Generalised Earth-System Trend Analysis Flowchart.png" alt="Generalised Earth-system trend analysis workflow" width="850"></p>
 
-#### Observation Validity Map
+### 🗺️ Observation Validity Map
 
 <p align="center"><img src="images/Observation Validity Map Infographic.png" alt="Observation Validity Map infographic" width="850"></p>
 
 The Observation Validity Map shows where satellite readings are available for the selected month, variable, and quality filter. Each grid cell inside Uttarakhand is marked **teal** when it contains a valid observation or **red** when the reading is missing; areas outside the state boundary are left blank. The map reports valid and missing cell counts, while the monthly coverage view summarizes the share of in-state cells with valid data over time. This helps users judge data completeness before interpreting spatial patterns or trends. The map reports observation availability—it does not fill missing cells or present estimated values as direct satellite measurements.
 
-#### Physics-Guided Validation and Noise Filtering of NASA Satellite Observations
+### ⚙️ Physics-Guided Validation and Noise Filtering of NASA Satellite Observations
 
 ##### From relaxed observations to physically consistent Earth-system data
 
@@ -221,7 +221,7 @@ Badrinath provides a Himalayan case study for examining how local atmospheric co
 
 The Land Cover page combines annual district-level class-area estimates, year-to-year maps, and trend summaries for Uttarakhand. Its classification source is Google Dynamic World V1, derived from Copernicus Sentinel-2 imagery—not a NASA land-cover product. Use the year and district controls to explore how mapped classes and their estimated areas vary across the state.
 
-#### Annual map data and processing
+### 📅 Annual map data and processing
 
 The annual map timeline compares pixel labels from consecutive years for Uttarakhand and its districts. The downloadable frames are generated by this project from annual label rasters; the land-cover classifications themselves are supplied by Google Dynamic World V1.
 
@@ -240,7 +240,7 @@ flowchart LR
 
 **Transition symbology:** pixels labelled as the selected class in both adjacent years retain the class color; newly labelled pixels are green; pixels that leave the class are blue.
 
-#### Provenance and interpretation
+### 📋 Provenance and interpretation
 
 - **Satellite input:** Dynamic World V1 is derived from **Copernicus Sentinel-2** imagery. Sentinel-2 is an ESA mission in the European Union's Copernicus programme; these land-cover frames should not be described as NASA-satellite observations. EARTHPULSE-X's other modules use NASA mission datasets, while this specific land-cover layer uses Dynamic World. [ESA Sentinel-2 mission](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2) · [Dynamic World V1 catalog](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1)
 - **Classification provider:** Dynamic World is produced by Google in partnership with the National Geographic Society and the World Resources Institute. Its model assigns per-observation probabilities to nine land-cover classes and provides a label for the highest-probability class. The workflow here uses those labels; it does not train a new classifier.
@@ -251,7 +251,7 @@ flowchart LR
 
 The reproducible pipeline is [`research/download_dynamic_world_maps.py`](research/download_dynamic_world_maps.py) (Earth Engine raster export) followed by [`tools/build_static_landcover_frames.py`](tools/build_static_landcover_frames.py) (district clipping, symbology, year-to-year overlays, and WebP encoding). The interface loads these products through [`assets/landcover.js`](assets/landcover.js).
 
-#### What the panels show
+### 🖥️ What the panels show
 
 **District class areas.** The colored bars compare the estimated area of each land-cover class across all 13 districts for the selected year. Choose area (hectares) or share of valid mapped area; the year slider and playback update the class summaries together. These are mapped estimates, not ground-survey totals.
 
@@ -282,7 +282,7 @@ The reproducible pipeline is [`research/download_dynamic_world_maps.py`](researc
 
 ### 5. Trends — Comparative Estimation Using OLS and Sen’s Slope
 
-#### Robust temporal trend assessment across Earth-system variables
+### 📊 Robust temporal trend assessment across Earth-system variables
 
 <p align="center"><img src="images/trend-detective-ndvi-timeseries.jpg" alt="Trend Detective monthly NDVI observations, 12-month mean, OLS, and Sen slope" width="900"></p>
 
@@ -292,7 +292,7 @@ The Trends page applies the same comparative method to land-surface temperature 
 
 Sen’s slope does not, by itself, correct missing data or seasonal dependence. The 12-month mean is a visual smoother; it does not replace seasonal adjustment or statistical tests. Trend direction and slope should be interpreted alongside the page’s significance results, data coverage, and the limits of the observation record.
 
-#### Reading the seasonal anomaly comparison
+### 🔍 Reading the seasonal anomaly comparison
 
 <p align="center"><img src="images/trend-detective-seasonal-anomalies.jpg" alt="Trend Detective standardized seasonal anomalies for five Earth-system signals" width="900"></p>
 
@@ -319,7 +319,7 @@ flowchart LR
 
 ---
 
-#### Key Findings
+### 🔑 Key Findings
 
 | Variable | Trend | Annual Rate | Significance |
 |:---|:---:|:---|:---|
@@ -331,7 +331,7 @@ flowchart LR
 
 > All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
 
-#### District-Level Spatiotemporal Trend Detection and Statistical Assessment across Uttarakhand
+### 📍 District-Level Spatiotemporal Trend Detection and Statistical Assessment across Uttarakhand
 
 *Identifying environmental change patterns using SARIMA, Mann–Kendall, Sen’s slope, and FDR correction*
 
@@ -358,7 +358,7 @@ The output is a district map and comparison table for 13 districts, with variabl
 
 <p align="center"><img src="images/Uttarakhand Trend Detection Framework.png" alt="Uttarakhand district-level trend detection framework" width="850"></p>
 
-#### Seasonal Mann–Kendall Test for District-Level Environmental Trend Detection
+### 📉 Seasonal Mann–Kendall Test for District-Level Environmental Trend Detection
 
 *Non-parametric assessment of monotonic trends in environmental time series*
 
@@ -370,7 +370,7 @@ EARTHPULSE-X uses the Mann–Kendall test to assess the direction and statistica
 ---
 
 
-#### NDVI Greening Attribution to Tree Cover, Grass, and Shrub/Scrub
+### 🌿 NDVI Greening Attribution to Tree Cover, Grass, and Shrub/Scrub
 
 Rising NDVI indicates increasing vegetation greenness, but does not identify the vegetation type. To investigate whether greening pixels are labelled as tree cover, grass, or shrub/scrub, EARTHPULSE-X includes an exploratory Google Earth Engine workflow using 10 m source imagery: [`tools/forest_grass_attribution_gee.js`](tools/forest_grass_attribution_gee.js).
 
@@ -408,13 +408,13 @@ An earlier export was generated in Earth Engine, but its map-preview layers show
 
 ### 6. Anomalies — Anomaly and Hazard Intelligence
 
-#### Physics-informed anomaly intelligence for multi-variable environmental risk detection
+### ⚡ Physics-informed anomaly intelligence for multi-variable environmental risk detection
 
 *Integrating satellite-derived indicators and spatial analysis for environmental anomaly assessment*
 
 The Anomaly Intelligence page examines unusual satellite-observed conditions across Uttarakhand using monthly LST, NDVI, SMAP morning/evening soil moisture, and GPM precipitation records. It applies six multi-sensor hazard rules—flood/excess runoff, drought/water stress, heat wave, vegetation loss, cold stress, and compound anomalies—and summarizes detected pixel-level events by month and district.
 
-#### Reading the district exposure panels
+### 🔍 Reading the district exposure panels
 
 The selected-hazard panel begins with four summary cards: regional months triggered, districts with detected exposure, the highest-ranked district, and its risk score. The map colors districts by the selected hazard's intensity or score; the adjacent ranking orders districts by the dashboard's risk score. Hovering over a district shows its score, exposed months, mean anomaly intensity in standard-deviation units (σ), and worst month.
 
@@ -431,7 +431,7 @@ The **District Footprints** panel gives a compact map outline for each district,
 </tr>
 </table>
 
-#### How the detector works
+### ⚙️ How the detector works
 
 ```mermaid
 flowchart LR
@@ -460,13 +460,13 @@ The infographic presents the broader physics-informed concept. In the current br
 
 ### 7. Connections — Spatial Interaction Network
 
-#### Regional Environmental Interaction Network and Lag-Based Anomaly Analysis
+### 🕸️ Regional Environmental Interaction Network and Lag-Based Anomaly Analysis
 
 *Quantifying the Direction, Magnitude and Temporal Lag of Environmental Associations Across Haldwani, Ramnagar and Rudrapur.*
 
 The Connections page explores whether environmental signals tend to vary together across time and nearby locations. Its interaction network compares five monthly satellite signals—LST, NDVI, SMAP morning soil moisture, SMAP evening soil moisture, and GPM precipitation—using Spearman rank correlations at selected time lags. Filters let readers inspect lag, minimum association strength, and whether results pass Benjamini–Hochberg false-discovery-rate (FDR) correction. The graph, correlation matrix, and relationship table summarize direction, strength, sample size, and adjusted significance. These are observed associations; they do not demonstrate that one signal or place caused another to change.
 
-#### Place-to-place comparison: does a Haldwani signal show up nearby?
+### 📌 Place-to-place comparison: does a Haldwani signal show up nearby?
 
 <table>
 <tr>
@@ -582,7 +582,7 @@ The Causal Discovery page explores how four monthly satellite signals move toget
 </tr>
 </table>
 
-#### 📖 Interpreting District-Level Signal Relationships
+### 📖 Interpreting District-Level Signal Relationships
 
 The app shows a table for every district that lists which signals are linked, by how much, and with what delay. Here is what that table looks like:
 
@@ -656,7 +656,7 @@ Use these links as a starting point for investigation — they tell you *where t
 
 ### 10. Global Live Monitoring — EarthPulse Live Event Radar
 
-#### Real-Time Earth Anomaly Detection and Future Threat Forecasting
+### 🌍 Real-Time Earth Anomaly Detection and Future Threat Forecasting
 
 EARTHPULSE-X goes beyond Uttarakhand: its **Global Live Monitoring** view connects to live satellite feeds and near-real-time event databases to track, identify, and forecast Earth-system anomalies — volcanoes, forest fires, droughts, floods, earthquakes, and more — as they unfold anywhere on the planet.
 
@@ -671,7 +671,7 @@ The dashboard is powered by **EarthPulse · Live Event Radar**, which ingests gl
 | **NASA MODIS** | 3-day floodwater expansion (observed satellite water surface) | Near real-time |
 | **Sentinel-2 / TROPOMI** | Global NO₂ satellite layer | Daily column data |
 
-#### What the Live Event Radar Shows
+### 📡 What the Live Event Radar Shows
 
 The radar panel classifies every incoming event by hazard type and severity. Three alert levels — **RED** (high impact), **ORANGE** (significant), **GREEN** (lower alert) — are applied consistently across all event categories, making it easy to prioritize at a glance.
 
@@ -686,7 +686,7 @@ At the time of this screenshot, the radar reported:
 
 Hazard categories monitored include **Earthquakes, Tsunamis, Cyclones & severe storms, Floods, Volcanoes, Wildfires, Air pollution, Droughts,** and **Landslides** — each sourced from the most authoritative real-time feed for that hazard type.
 
-#### Worldwide Drought Monitoring in Real Time
+### 🏜️ Worldwide Drought Monitoring in Real Time
 
 One of the most critical capabilities is global drought tracking. The system pulls drought alerts from GDACS and displays them region by region across the entire planet — letting users see at a single glance which parts of the world are under active drought stress and at what severity.
 
@@ -713,7 +713,7 @@ The list below shows **13 simultaneous drought alerts** active at the time of da
 
 </details>
 
-#### Worldwide Drought Alert List
+### 📋 Worldwide Drought Alert List
 
 The sidebar enumerates every active drought event pulled from GDACS with its alert severity. At a glance, a user can read which countries are affected and at what impact level, before even looking at the map.
 
@@ -721,7 +721,7 @@ The sidebar enumerates every active drought event pulled from GDACS with its ale
 
 The 13 active drought entries shown span six continents: Africa, North America, Asia, South America, Europe, and Oceania. Four carry **ORANGE** severity (Central America/Mexico/US, South America/Caribbean, East Africa/Horn of Africa, and Central/Eastern Europe) — meaning significant human or agricultural impact is estimated by GDACS. The rest are **GREEN** lower alerts, still tracked but not yet at critical thresholds.
 
-#### Globe Visualization — Drought Locations Pinned Worldwide
+### 🌐 Globe Visualization — Drought Locations Pinned Worldwide
 
 Every event in the alert list is simultaneously pinned on the **interactive 3D globe**. When drought monitoring is active, colored pins mark each affected region: **orange pins** for ORANGE-severity events and **green pins** for lower-alert areas. Users can rotate the globe to any angle and hover over a pin to see the alert label instantly.
 
@@ -729,7 +729,7 @@ Every event in the alert list is simultaneously pinned on the **interactive 3D g
 
 The Americas view shown here displays ORANGE-severity drought pins over Central America and the northern Amazon basin alongside a GREEN pin for the United States, illustrating how the system differentiates impact levels spatially across a continent.
 
-#### Zoom In — Satellite View at Any Location
+### 🔭 Zoom In — Satellite View at Any Location
 
 Clicking any event pin on the globe automatically flies the camera to that location and switches to live **high-resolution satellite imagery**. The view transitions from the full 3D globe all the way down to roughly 56 km above ground, revealing terrain, vegetation, rivers, and land-use patterns at the drought-affected location.
 
@@ -737,7 +737,7 @@ Clicking any event pin on the globe automatically flies the camera to that locat
 
 This zoom capability is not just visual — it connects the abstract alert data to the actual landscape on the ground. A user investigating a drought event can see river systems, forest coverage, and agricultural land at the affected coordinates, without leaving the dashboard. The altitude shown here (56.1 km) gives a regional overview; the user can continue zooming further for finer detail.
 
-#### NASA Global Forecast & Outlook
+### 🔮 NASA Global Forecast & Outlook
 
 Beyond real-time monitoring, the **Forecast & Outlook** tab delivers forward-looking model guidance directly from NASA's operational prediction systems. The globe switches to a forecast-colored view — each dot on the globe represents a NASA model grid point, colored by the selected forecast variable:
 
@@ -781,7 +781,7 @@ In the screenshot above, the Attu Station, Alaska region carries `⚠ HIGHLY PRO
 
 This feature helps users distinguish **isolated earthquakes** from **seismically restless zones** without requiring any knowledge of the underlying tectonics — the data speaks for itself.
 
-#### Why This Matters
+### 💡 Why This Matters
 
 | Capability | Real-World Value |
 |:---|:---|
@@ -800,7 +800,7 @@ The Global Live Monitoring view transforms EARTHPULSE-X from a regional analysis
 
 ### Scientific Rigor — What Sets This Apart
 
-#### 1 · Autocorrelation-Corrected Significance Testing
+### 📐 1 · Autocorrelation-Corrected Significance Testing
 Environmental time series are serially correlated — naive Mann-Kendall over-rejects the null.  
 For LST (lag-1 autocorrelation = **0.549**):
 
@@ -811,16 +811,16 @@ For LST (lag-1 autocorrelation = **0.549**):
 
 120× more conservative. Still significant — but honestly so. Both values are displayed side by side in the app.
 
-#### 2 · FDR Correction on All Tests
+### 🧮 2 · FDR Correction on All Tests
 Benjamini–Hochberg FDR correction applied to trend tests (5 variables) and all 70+ Spearman interaction graph edges. Without this, false positives are mathematically guaranteed.
 
-#### 3 · No Selection Bias in Variable Ranking
+### 🎯 3 · No Selection Bias in Variable Ranking
 Variables are scored on **data quality and signal properties — never on p-values**. Selecting variables for significance would invalidate all downstream inference (Freedman's paradox). The two-pass greedy algorithm also penalizes redundancy between correlated variables.
 
-#### 4 · Partial Correlations for Spurious Edge Detection
+### 🔗 4 · Partial Correlations for Spurious Edge Detection
 Interaction graph edges are flagged as "potentially spurious" when the partial correlation (controlling for the strongest confounder) drops below 50% of the raw Spearman ρ.
 
-#### 5 · Physics Engine
+### ⚛️ 5 · Physics Engine
 Physical plausibility bounds (LST 250–330 K, SMAP 0–0.60 m³/m³), cross-sensor diurnal consistency checks (SMAP AM vs PM), and sensitivity analysis under strict vs. relaxed quality thresholds.
 
 ---
@@ -880,7 +880,7 @@ python -m http.server 5500
 
 Open `http://localhost:5500`. Land Cover → District trends uses pre-rendered, class-colored WebP frames in `assets/landcover_frames/`; playback loads these images without rerunning Earth Engine. To refresh the source rasters, run `research/.venv/bin/python research/download_dynamic_world_maps.py` with Earth Engine access, then rebuild the frames with `research/.venv/bin/python tools/build_static_landcover_frames.py`. OpenStreetMap tiles and the Leaflet library load over the network.
 
-#### Deploy the lightweight API on Vercel
+### 🚀 Deploy the lightweight API on Vercel
 
 The serverless API lives in `vercel_backend/` so Vercel installs only the API dependencies, not the full Streamlit and geospatial stack.
 
