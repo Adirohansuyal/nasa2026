@@ -699,6 +699,72 @@ To improve interpretability, **Forecast Echoes** identify the historical month w
 
 ---
 
+### 8b. Pixel Hotspots — Where Anomalies Cluster
+
+<table>
+<tr>
+<td align="center" width="50%">
+  <img src="images/cluster1.png" alt="Pixel Hotspots Map — Recurring NDVI Anomalies" width="100%"/><br/>
+  <sub>Map view — clustered satellite grid cells</sub>
+</td>
+<td align="center" width="50%">
+  <img src="images/cluster2.png" alt="Pixel Hotspots Table — Cluster Summary" width="100%"/><br/>
+  <sub>Cluster summary table</sub>
+</td>
+</tr>
+</table>
+
+Pixel Hotspots identifies locations on Uttarakhand's 9 km satellite grid that repeatedly, or during a specific month, show unusually high or low readings — and determines whether nearby anomalous cells form geographic clusters.
+
+The example above uses **Vegetation Greenness (NDVI), "Higher than usual", Recurring Locations** mode. It finds **3 clusters across 32 cells**, with the largest cluster at Nainital spanning **1,622.9 km²**.
+
+### 🔴 How it works: DBSCAN clustering
+
+Standard K-Means requires a fixed cluster count and always produces round shapes. Satellite anomaly patches can be elongated or irregular, so EARTHPULSE-X uses **DBSCAN** (Density-Based Spatial Clustering of Applications with Noise), which needs neither a preset count nor a shape assumption, and automatically discards isolated noise pixels.
+
+**Pipeline:**
+
+| Step | What happens |
+|:---|:---|
+| **1. Filter anomalies** | Keep pixels whose `robust_z` exceeds the threshold (default 3.5σ). Higher = more extreme. |
+| **2. Recurrence filter** | In Recurring mode, keep only cells anomalous in ≥ N distinct months (default 3). Removes one-off spikes. |
+| **3. Project to equal-area** | Convert lat/lon to EPSG:6933 (metres) for accurate distance calculations. |
+| **4. DBSCAN** | `eps = 13 km` (allows diagonal 9 km neighbours), `min_samples = 3`. Cells closer than 13 km with ≥ 3 mutual neighbours form a cluster; the rest are noise and hidden from the map. |
+| **5. Footprint** | Union of ±½ pixel-size squares around each cell centre → actual cluster area in km². |
+| **6. District label** | Cluster centroid determines the district name; footprint can cross district boundaries. |
+
+### 🔴 Reading the cluster table
+
+The example output for NDVI "Higher than usual":
+
+| Hotspot | District | Grid Cells | Pixel-Month Flags | Mean (σ) | Strongest (σ) | Area |
+|:---|:---|:---:|:---:|:---:|:---:|:---|
+| H01 | Nainital | 20 | 69 | 4.26 | **7.08** | 1,622.9 km² |
+| H03 | Pauri Garhwal | 9 | 33 | 4.31 | 5.99 | 730.3 km² |
+| H02 | Dehradun | 3 | 10 | **4.44** | 6.93 | 243.4 km² |
+
+- **H01 Nainital** is the largest cluster (20 cells, 1,622 km²) with a peak of 7.08σ — vegetation ~7 standard deviations above its seasonal normal.
+- **H02 Dehradun** is the most intense on average (4.44σ) despite being the smallest.
+- Each colored square on the map is a real 9 km satellite cell, not an interpolated heatmap.
+
+### 🔴 Controls at a glance
+
+| Control | Effect |
+|:---|:---|
+| **View** | Single month snapshot vs. recurring anomaly zones |
+| **Satellite Signal** | LST / NDVI / SMAP-AM / SMAP-PM / GPM |
+| **Direction** | Higher or lower than seasonal normal |
+| **Min Strength** | Anomaly threshold in σ — higher = more extreme pixels only |
+| **Neighbourhood** | DBSCAN eps — larger allows more distant cells to merge |
+| **Nearby Cells** | DBSCAN min_samples — higher makes cluster formation stricter |
+| **Min Flagged Months** | Recurrence filter — higher keeps only chronically affected zones |
+
+<p align="center">
+  <img src="images/Pixel Hotspots_ DBSCAN Anomaly Workflow.png" alt="DBSCAN Pixel Hotspot Methodology Workflow" width="900"/>
+</p>
+
+---
+
 ### 9. Causal Discovery — Methodology
 
 The Causal Discovery page explores how four monthly satellite signals move together across Uttarakhand and whether a change in one signal is associated with a change in another signal in a later month.
