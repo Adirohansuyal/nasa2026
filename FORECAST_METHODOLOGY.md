@@ -405,3 +405,233 @@ This feature improves interpretability by showing historical environmental situa
 | Drought index | PDSI-inspired weighted Z-score + logistic scaling |
 | Explainability | Forecast Echoes via Euclidean nearest-neighbour |
 | Data | 126 months · Apr 2015 – Sep 2025 · Uttarakhand, India |
+
+---
+
+---
+
+# Pixel Hotspots — Where Anomalies Cluster
+
+<p align="center">
+  <img src="images/cluster1.png" alt="Pixel Hotspots Map — Recurring NDVI Anomalies" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="images/cluster2.png" alt="Pixel Hotspots Table — Cluster Summary" width="100%"/>
+</p>
+
+---
+
+## What It Shows
+
+This section identifies specific locations on Uttarakhand's satellite grid that repeatedly, or during a particular month, show unusually high or low readings — and determines whether nearby cells form meaningful geographic clusters.
+
+In the screenshots:
+
+- The **Vegetation Greenness** signal is selected, with the **"Higher than usual"** direction.
+- The **Recurring Locations** mode is selected (rather than a single month).
+- The result shows **3 clusters, 32 cells**, with the largest cluster containing **20 cells at Nainital (1,622.9 km²)**.
+- The map displays colored square patches — these represent actual 9 km satellite grid cells.
+
+---
+
+## Core Technique: DBSCAN (Density-Based Spatial Clustering of Applications with Noise)
+
+### Why DBSCAN instead of another algorithm?
+
+Satellite anomaly points can have unpredictable shapes — sometimes elongated, sometimes circular. K-Means always produces round clusters and requires the number of clusters to be specified in advance.
+
+DBSCAN requires neither a predefined cluster count nor a specific cluster shape, and it automatically rejects isolated noise points.
+
+---
+
+## Step-by-Step: How It Works
+
+### Step 1 — Raw Data Filtering
+
+From the spatial anomaly events table, retain only those rows where the selected variable's `robust_z` score exceeds the threshold.
+
+In the screenshots, the threshold is **3.5σ** — meaning only pixels whose readings are at least 3.5 standard deviations away from their seasonal normal are retained.
+
+- Direction **"Higher than usual"** → `z >= +3.5`
+- Direction **"Lower than usual"** → `z <= -3.5`
+
+### Step 2 — Recurrence Filter (in Recurring Mode)
+
+When **"Recurring Locations"** mode is selected, count how many distinct months each grid cell (row, column) crossed the threshold.
+
+In the screenshots, the minimum is set to **3 months** — a cell is retained only if it was anomalous in at least 3 distinct months.
+
+This filters out transient spikes (one-time events) and helps identify structurally problematic zones.
+
+### Step 3 — Coordinate Projection
+
+Coordinates are projected into **EPSG:6933**, an equal-area projection measured in metres.
+
+DBSCAN uses Euclidean distance, so latitude/longitude coordinates in degrees are unsuitable for this calculation. Using an equal-area projection ensures accurate distance calculations.
+
+### Step 4 — DBSCAN Clustering
+
+```
+DBSCAN(
+  eps         = 13 km × 1000 = 13,000 metres   # neighbourhood radius
+  min_samples = 3                               # minimum nearby cells
+  metric      = euclidean
+)
+```
+
+- **eps = 13 km:** The native satellite grid spacing is approximately 9 km. A 13 km radius allows directly diagonal neighbouring cells to fall within the same cluster.
+- **min_samples = 3:** An isolated pixel or a pair of cells cannot form a cluster — noise is rejected.
+- **Output:** Every cell receives a cluster label or `-1` (noise = ignored).
+
+### Step 5 — Footprint Calculation
+
+For each cluster, create a square box extending ±half the pixel size from each cell's centre, then compute the `unary_union` of all boxes.
+
+This produces the cluster's actual geographic footprint — the colored patches shown on the map.
+
+### Step 6 — District Assignment
+
+Compute the cluster centroid and check which district boundary contains it.
+
+That district is assigned to the **"Centroid District"** column (H01 → Nainital, H03 → Pauri Garhwal, H02 → Dehradun).
+
+### Step 7 — Ranking and Metrics
+
+Clusters are ranked based on pixel count and mean anomaly strength.
+
+| Column | Meaning |
+|---|---|
+| **Grid Cells** | Number of 9 km × 9 km cells in the cluster |
+| **Pixel-Month Flags** | Total anomalous observations (cell × month) |
+| **Mean Anomaly (σ)** | Average robust Z-score across the cells |
+| **Strongest (σ)** | Maximum Z-score — peak intensity |
+| **Approx. Area** | Footprint area in km² (union of cells) |
+
+In the screenshots, H01 Nainital has a strongest anomaly of **7.08σ** — vegetation greenness approximately 7 standard deviations above its normal seasonal level, with **69 pixel-month flags across 20 cells**.
+
+---
+
+## What the Controls Mean
+
+| Control | Effect |
+|---|---|
+| **View** | Single month = snapshot for one month; Recurring = chronically anomalous zones |
+| **Satellite Signal** | LST / NDVI / SMAP-AM / SMAP-PM / GPM |
+| **Direction** | Higher or lower than the seasonal normal |
+| **Minimum Strength (3.5σ)** | Threshold — increasing it retains only more extreme pixels |
+| **Neighbourhood (13 km)** | DBSCAN eps — increasing it allows more distant cells to merge |
+| **Nearby Cells (3)** | DBSCAN min_samples — increasing it makes cluster formation stricter |
+| **Min Flagged Months (3)** | Recurrence filter — increasing it retains only more chronically affected zones |
+
+---
+
+## Key Point
+
+The colored squares on the map represent actual satellite measurement cells, not an interpolated heatmap. The cluster boundaries represent the exact pixels that were anomalous — making this a geographically honest representation.
+
+---
+
+## Methodology Workflow
+
+<p align="center">
+  <img src="images/Pixel Hotspots_ DBSCAN Anomaly Workflow.png" alt="DBSCAN Pixel Hotspot Methodology Workflow" width="100%"/>
+</p>
+
+---
+
+## Reading the Screenshots
+
+<p align="center">
+  <img src="images/cluster1.png" alt="Screenshot 1 — Controls and Map" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="images/cluster2.png" alt="Screenshot 2 — Cluster Table" width="100%"/>
+</p>
+
+### Screenshot 1 — Top Controls + Map
+
+#### Selected Settings
+
+**View = "Recurring Locations"**
+
+This is not a single-month analysis. It examines the entire record (April 2015 – September 2025) to identify locations that have repeatedly shown anomalies.
+
+**Satellite Signal = "Vegetation Greenness" (NDVI)**
+
+Only NDVI anomalies are being analysed — not temperature or soil moisture.
+
+**Direction = "Higher than usual"**
+
+Only locations where NDVI was unusually high compared to its seasonal normal are included. This indicates unexpectedly dense or greener vegetation.
+
+**Minimum Strength = 3.5σ**
+
+A pixel is counted only when its reading is at least 3.5 standard deviations above its usual seasonal level. This is a very strict threshold — only genuinely extreme readings pass.
+
+**Neighbourhood = 13 km**
+
+Two pixels can be merged into the same cluster if they are within 13 km of each other. Since the native grid spacing is approximately 9 km, this distance also allows directly diagonal neighbouring cells to be included.
+
+**Nearby Cells = 3**
+
+A group can only qualify as a cluster if at least 3 nearby cells are present. An isolated pixel or a pair of cells is treated as noise and ignored.
+
+**Minimum Flagged Months = 3 Months**
+
+A location is considered recurring only if it crosses the 3.5σ threshold in at least 3 distinct months. A one-time spike is filtered out.
+
+#### 4 Metric Cards
+
+| Card | Value | Meaning |
+|---|---|---|
+| **Clusters** | 3 | Only 3 locations across Uttarakhand meet all these conditions |
+| **Cells in Clusters** | 32 | A total of 32 satellite grid cells across these 3 clusters (each cell is approximately 9 km × 9 km) |
+| **Largest Cluster** | 20 cells | The largest cluster contains 20 cells |
+| **Largest Footprint** | 1,622.9 km² | The geographic area of that cluster — roughly equivalent to a large district in Uttarakhand |
+
+#### What the Map Shows
+
+The map displays Uttarakhand against a dark background, with three groups of colored patches:
+
+- **Top-left green patch (circle marker)** → Pauri Garhwal area, a smaller cluster.
+- **Middle olive/dark patch (circle marker)** → Dehradun area, a 3-cell cluster.
+- **Lower-right reddish/brownish patches** → Nainital area, the largest cluster with 20 cells, visibly spread across the map.
+
+Each colored square represents an actual 9 km satellite grid cell that recorded NDVI values above 3.5σ in at least 3 distinct months.
+
+---
+
+### Screenshot 2 — Table
+
+3 clusters · Native 9 km satellite grid cells
+
+| Hotspot | Centroid District | Grid Cells | Pixel-Month Flags | Mean Anomaly (σ) | Strongest (σ) | Approx. Area |
+|---|---|---|---|---|---|---|
+| H01 | Nainital | 20 | 69 | 4.26 | 7.08 | 1,622.9 km² |
+| H03 | Pauri Garhwal | 9 | 33 | 4.31 | 5.99 | 730.3 km² |
+| H02 | Dehradun | 3 | 10 | 4.44 | 6.93 | 243.4 km² |
+
+#### Understanding H01 — Nainital
+
+- **20 cells** — the cluster contains 20 grid cells.
+- **69 pixel-month flags** — meaning the threshold was crossed 69 times across the cell-month observations. On average, this is approximately 69/20 = 3.5 flagged months per cell.
+- **Mean Anomaly = 4.26σ** — the average reading was 4.26 standard deviations above the seasonal normal.
+- **Strongest = 7.08σ** — one peak reading reached 7.08 standard deviations above normal, which is extremely unusual.
+- **1,622.9 km²** — the footprint extends beyond Nainital district (which is why the note says "district is the cluster centre, footprint can cross boundaries").
+
+**H02 Dehradun** contains only 3 cells but has a mean anomaly of 4.44σ — numerically, it is the most intense cluster on average, although geographically it is smaller.
+
+**H03 Pauri Garhwal** sits in between — 9 cells, 33 flags, and approximately 730 km².
+
+#### Meaning of the Bottom Caption
+
+> *"Map markers show clustered native grid cells. Isolated points are excluded as noise. The district label is the cluster centre, and a footprint can cross district boundaries."*
+
+- Cells that did not fit into any cluster (isolated cells or groups of only 2 nearby cells) are not shown on the map because DBSCAN classified them as noise and excluded them.
+- The **"Nainital"** label means only that the cluster's centroid falls within Nainital district — its footprint may extend beyond the district boundary.
+
+#### One-Line Summary
+
+Across the entire 10-year record, only 3 geographic zones in Uttarakhand repeatedly showed significantly higher NDVI than their seasonal normal — Nainital is the largest (20 cells, 1,622 km²), Dehradun is the most intense on average (4.44σ), and Pauri Garhwal lies in between.
