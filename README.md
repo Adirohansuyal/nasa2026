@@ -654,107 +654,6 @@ Use these links as a starting point for investigation — they tell you *where t
 
 ---
 
-## Shared Research Methods
-
-### Scientific Rigor — What Sets This Apart
-
-#### 1 · Autocorrelation-Corrected Significance Testing
-Environmental time series are serially correlated — naive Mann-Kendall over-rejects the null.  
-For LST (lag-1 autocorrelation = **0.549**):
-
-| Test | p-value |
-|:---|:---|
-| Naive Mann-Kendall | 4 × 10⁻⁵ |
-| Modified MK (Hamed & Rao 1998) | **p = 0.003** |
-
-120× more conservative. Still significant — but honestly so. Both values are displayed side by side in the app.
-
-#### 2 · FDR Correction on All Tests
-Benjamini–Hochberg FDR correction applied to trend tests (5 variables) and all 70+ Spearman interaction graph edges. Without this, false positives are mathematically guaranteed.
-
-#### 3 · No Selection Bias in Variable Ranking
-Variables are scored on **data quality and signal properties — never on p-values**. Selecting variables for significance would invalidate all downstream inference (Freedman's paradox). The two-pass greedy algorithm also penalizes redundancy between correlated variables.
-
-#### 4 · Partial Correlations for Spurious Edge Detection
-Interaction graph edges are flagged as "potentially spurious" when the partial correlation (controlling for the strongest confounder) drops below 50% of the raw Spearman ρ.
-
-#### 5 · Physics Engine
-Physical plausibility bounds (LST 250–330 K, SMAP 0–0.60 m³/m³), cross-sensor diurnal consistency checks (SMAP AM vs PM), and sensitivity analysis under strict vs. relaxed quality thresholds.
-
----
-
-## 🤖 AI Stack
-
-| Client | Model | Usage |
-|:---|:---|:---|
-| **Groq** | `openai/gpt-oss-120b` | Trend explainer, variable selection, interaction graph, research reports |
-| **Google Gemini** | `gemini-3.8-flash` | Shared explanation client |
-| **OpenRouter** | `meta-llama/llama-3.3-70b-instruct` | Vision-grounded chart explanations |
-
-> All AI responses are **evidence-grounded** — actual statistical outputs are JSON-serialized and injected into every system prompt. The models explain; they do not invent.
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Python 3.11+
-- API keys for Groq, Google Gemini, and OpenRouter
-
-### 1. Clone and set up
-
-```bash
-git clone https://github.com/Adirohansuyal/nasa2026.git
-cd nasa2026
-
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### 2. Configure environment
-
-```bash
-cp .env.example .env
-# Add your API keys to .env
-```
-
-```env
-GROQ_API_KEY=your_groq_api_key_here
-GEMINI_API_KEY=your_gemini_api_key_here
-OPENROUTER_API_KEY=your_openrouter_api_key_here
-EARTHPULSE_PROJECT_ROOT=/path/to/your/EARTHPULSE_X/data/directory
-```
-
-### 3. Run the `index.html` dashboard
-
-```bash
-# Terminal 1: API for AI explanations
-uvicorn api_server:app --host 127.0.0.1 --port 8001
-
-# Terminal 2: serve the browser dashboard
-python -m http.server 5500
-```
-
-Open `http://localhost:5500`. Land Cover → District trends uses pre-rendered, class-colored WebP frames in `assets/landcover_frames/`; playback loads these images without rerunning Earth Engine. To refresh the source rasters, run `research/.venv/bin/python research/download_dynamic_world_maps.py` with Earth Engine access, then rebuild the frames with `research/.venv/bin/python tools/build_static_landcover_frames.py`. OpenStreetMap tiles and the Leaflet library load over the network.
-
-#### Deploy the lightweight API on Vercel
-
-The serverless API lives in `vercel_backend/` so Vercel installs only the API dependencies, not the full Streamlit and geospatial stack.
-
-1. Import this repository into Vercel and set **Root Directory** to `vercel_backend`.
-2. Add the environment variables needed by the endpoints you use:
-   - `EARTHPULSE_ALLOWED_ORIGINS`: the exact public origin serving `index.html` (for example, `https://your-dashboard.pages.dev`).
-   - `FIRMS_MAP_KEY`: required for NASA FIRMS fire monitoring.
-   - `OPENAQ_API_KEY`: required for OpenAQ air-quality monitoring.
-   - `OPENROUTER_API_KEY`: required for AI explanations; `OPENROUTER_MODEL` is optional.
-3. Deploy, then open `https://<your-vercel-domain>/api/health`; a working deployment returns `{"ok":true,...}`.
-4. Replace the API URL assigned to `window.EARTHPULSE_API_BASE` in `index.html` with the Vercel domain, then redeploy the dashboard. The Vercel API package omits `/api/landcover/map-timeline`; the dashboard uses its pre-rendered land-cover frames instead.
-
-Vercel serves the API endpoints as serverless functions. They can pause between requests, so the first request after idle may take longer. Keep API keys in Vercel environment settings; do not put them in `index.html`.
-
----
-
 ### 10. Global Live Monitoring — EarthPulse Live Event Radar
 
 #### Real-Time Earth Anomaly Detection and Future Threat Forecasting
@@ -894,6 +793,107 @@ This feature helps users distinguish **isolated earthquakes** from **seismically
 | Earthquake cluster detection | Identifies seismically restless zones automatically — no tectonic expertise needed |
 
 The Global Live Monitoring view transforms EARTHPULSE-X from a regional analysis tool into a **planetary Earth-system intelligence platform** — one that watches the whole Earth in real time, identifies anomalies as they emerge, and uses NASA's operational forecast models to anticipate what those anomalies may mean in the coming hours and days.
+
+---
+
+## Shared Research Methods
+
+### Scientific Rigor — What Sets This Apart
+
+#### 1 · Autocorrelation-Corrected Significance Testing
+Environmental time series are serially correlated — naive Mann-Kendall over-rejects the null.  
+For LST (lag-1 autocorrelation = **0.549**):
+
+| Test | p-value |
+|:---|:---|
+| Naive Mann-Kendall | 4 × 10⁻⁵ |
+| Modified MK (Hamed & Rao 1998) | **p = 0.003** |
+
+120× more conservative. Still significant — but honestly so. Both values are displayed side by side in the app.
+
+#### 2 · FDR Correction on All Tests
+Benjamini–Hochberg FDR correction applied to trend tests (5 variables) and all 70+ Spearman interaction graph edges. Without this, false positives are mathematically guaranteed.
+
+#### 3 · No Selection Bias in Variable Ranking
+Variables are scored on **data quality and signal properties — never on p-values**. Selecting variables for significance would invalidate all downstream inference (Freedman's paradox). The two-pass greedy algorithm also penalizes redundancy between correlated variables.
+
+#### 4 · Partial Correlations for Spurious Edge Detection
+Interaction graph edges are flagged as "potentially spurious" when the partial correlation (controlling for the strongest confounder) drops below 50% of the raw Spearman ρ.
+
+#### 5 · Physics Engine
+Physical plausibility bounds (LST 250–330 K, SMAP 0–0.60 m³/m³), cross-sensor diurnal consistency checks (SMAP AM vs PM), and sensitivity analysis under strict vs. relaxed quality thresholds.
+
+---
+
+## 🤖 AI Stack
+
+| Client | Model | Usage |
+|:---|:---|:---|
+| **Groq** | `openai/gpt-oss-120b` | Trend explainer, variable selection, interaction graph, research reports |
+| **Google Gemini** | `gemini-3.8-flash` | Shared explanation client |
+| **OpenRouter** | `meta-llama/llama-3.3-70b-instruct` | Vision-grounded chart explanations |
+
+> All AI responses are **evidence-grounded** — actual statistical outputs are JSON-serialized and injected into every system prompt. The models explain; they do not invent.
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Python 3.11+
+- API keys for Groq, Google Gemini, and OpenRouter
+
+### 1. Clone and set up
+
+```bash
+git clone https://github.com/Adirohansuyal/nasa2026.git
+cd nasa2026
+
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 2. Configure environment
+
+```bash
+cp .env.example .env
+# Add your API keys to .env
+```
+
+```env
+GROQ_API_KEY=your_groq_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+EARTHPULSE_PROJECT_ROOT=/path/to/your/EARTHPULSE_X/data/directory
+```
+
+### 3. Run the `index.html` dashboard
+
+```bash
+# Terminal 1: API for AI explanations
+uvicorn api_server:app --host 127.0.0.1 --port 8001
+
+# Terminal 2: serve the browser dashboard
+python -m http.server 5500
+```
+
+Open `http://localhost:5500`. Land Cover → District trends uses pre-rendered, class-colored WebP frames in `assets/landcover_frames/`; playback loads these images without rerunning Earth Engine. To refresh the source rasters, run `research/.venv/bin/python research/download_dynamic_world_maps.py` with Earth Engine access, then rebuild the frames with `research/.venv/bin/python tools/build_static_landcover_frames.py`. OpenStreetMap tiles and the Leaflet library load over the network.
+
+#### Deploy the lightweight API on Vercel
+
+The serverless API lives in `vercel_backend/` so Vercel installs only the API dependencies, not the full Streamlit and geospatial stack.
+
+1. Import this repository into Vercel and set **Root Directory** to `vercel_backend`.
+2. Add the environment variables needed by the endpoints you use:
+   - `EARTHPULSE_ALLOWED_ORIGINS`: the exact public origin serving `index.html` (for example, `https://your-dashboard.pages.dev`).
+   - `FIRMS_MAP_KEY`: required for NASA FIRMS fire monitoring.
+   - `OPENAQ_API_KEY`: required for OpenAQ air-quality monitoring.
+   - `OPENROUTER_API_KEY`: required for AI explanations; `OPENROUTER_MODEL` is optional.
+3. Deploy, then open `https://<your-vercel-domain>/api/health`; a working deployment returns `{"ok":true,...}`.
+4. Replace the API URL assigned to `window.EARTHPULSE_API_BASE` in `index.html` with the Vercel domain, then redeploy the dashboard. The Vercel API package omits `/api/landcover/map-timeline`; the dashboard uses its pre-rendered land-cover frames instead.
+
+Vercel serves the API endpoints as serverless functions. They can pause between requests, so the first request after idle may take longer. Keep API keys in Vercel environment settings; do not put them in `index.html`.
 
 ---
 
