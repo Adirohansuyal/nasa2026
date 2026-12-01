@@ -633,6 +633,72 @@ Here, \(k^*\) is the selected lag with the strongest statistically supported ass
 
 ---
 
+### 8. Forecasts — Seasonal Autoregressive Ridge Regression with Uncertainty Bands
+
+<p align="center">
+  <img src="images/img1.png" alt="EARTHPULSE-X Forecasting Dashboard" width="900"/>
+</p>
+
+<p align="center">
+  <img src="images/img2.png" alt="LST Full Forecast Table with Prediction Intervals" width="900"/>
+</p>
+
+The Forecasts page produces forward-looking estimates for five environmental signals — **LST, NDVI, SMAP-AM, SMAP-PM, and GPM** — with 80% and 95% prediction intervals. Instead of heavy neural-network or probabilistic models, it uses a lightweight **Seasonal Autoregressive Ridge Regression (SeasonalAR)** framework trained on 126 monthly observations (April 2015–September 2025).
+
+### 🔴 How the model is built
+
+Each forecast is a Ridge Regression trained on three groups of features:
+
+| Feature group | What it captures |
+|:---|:---|
+| **AR lags** at t−1, t−2, t−3, t−6, t−12 | Recent history and the same month last year |
+| **Fourier harmonics** (k = 1, 2, 3) | Recurring annual seasonal cycles (monsoon / non-monsoon) |
+| **Linear trend index** t/n | Gradual long-term drift |
+
+Ridge L2 regularization stabilizes the lag coefficients, which are often correlated. The regularization strength α and the specific lag/harmonic combination are chosen automatically through **expanding-window cross-validation** across four candidate configurations, selecting the one with the lowest validation MAE independently for each variable.
+
+<p align="center">
+  <img src="images/Earth-System Forecasting Workflow.png" alt="Earth-System Forecasting Workflow" width="900"/>
+</p>
+
+### 🔴 Uncertainty quantification
+
+A single point forecast does not communicate how much the future could vary. EARTHPULSE-X addresses this with **Empirical Residual Bootstrap** (1,000 simulated paths):
+
+1. Fit the model and compute historical residuals $e_t = Y_t - \hat{Y}_t$.
+2. For each of 1,000 simulations, randomly resample residuals with replacement and add them to recursive forecasts across the full horizon.
+3. Aggregate the simulated trajectories into empirical percentiles.
+
+| Interval | Bounds |
+|:---|:---|
+| **80% PI** | 10th – 90th percentile of simulated paths |
+| **95% PI** | 2.5th – 97.5th percentile of simulated paths |
+
+Bootstrap intervals are further **calibrated** using walk-forward conformal prediction (12 expanding splits). The final interval radius is the larger of the bootstrap and cross-validation estimates, preventing unrealistically narrow bands.
+
+### 🔴 Drought risk and forecast explainability
+
+Alongside individual signal forecasts, the page computes a **PDSI-inspired composite drought index** by standardizing each variable into Z-scores, weighting them (SMAP 0.35, NDVI −0.25, LST +0.20, GPM −0.20), and transforming the composite into a 0–100 score via logistic scaling. Higher values indicate stronger drought-related environmental signals.
+
+To improve interpretability, **Forecast Echoes** identify the historical month whose environmental pattern most closely resembles the predicted future state. For every forecasted month, the five-variable standardized forecast vector is compared against all historical same-calendar-month vectors using Euclidean distance; the nearest match is returned as a historical analogue.
+
+> Forecast Echoes are explanatory analogues — they show a similar past period, not a prediction that the same outcome will repeat.
+
+### 🔴 Method summary
+
+| Component | Technique |
+|:---|:---|
+| Core model | Seasonal Autoregressive Ridge Regression |
+| Seasonality | Fourier harmonics (k = 1, 2, 3) |
+| Regularization | Ridge L2 (α via rolling CV) |
+| Uncertainty | Empirical residual bootstrap · 1,000 paths |
+| Interval calibration | Walk-forward conformal prediction · 12 splits |
+| Model selection | Expanding-window MAE across 4 configurations |
+| Drought index | Weighted Z-score + logistic scaling (0–100) |
+| Explainability | Forecast Echoes via Euclidean nearest-neighbour |
+
+---
+
 ### 9. Causal Discovery — Methodology
 
 The Causal Discovery page explores how four monthly satellite signals move together across Uttarakhand and whether a change in one signal is associated with a change in another signal in a later month.
