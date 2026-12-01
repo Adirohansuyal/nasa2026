@@ -584,11 +584,15 @@
     eventCount.textContent=globalFeedRows.filter(function(row){return !selectedCategory||row.category===selectedCategory;}).length+' events · 7 days';
     hazardOrder.concat(Object.keys(grouped).filter(function(k){return hazardOrder.indexOf(k)<0;}).sort()).forEach(function(category){if(!grouped[category])return;var section=document.createElement('section');section.className='hazard-group';var heading=document.createElement('div');heading.className='feed-label';heading.textContent=category+' · '+grouped[category].length;section.appendChild(heading);
       if(selectedCategory&&category!==selectedCategory)return;
-      grouped[category].forEach(function(row){var b=document.createElement('button');b.type='button';b.className='event-item';var strong=document.createElement('strong');
+      var rows=grouped[category];
+      if(category==='Earthquakes'||category==='Tsunamis'){rows=rows.slice().sort(function(a,b){var ma=parseFloat((a.title||'').match(/M\s*([\d.]+)/)?a.title.match(/M\s*([\d.]+)/)[1]:0)||0;var mb=parseFloat((b.title||'').match(/M\s*([\d.]+)/)?b.title.match(/M\s*([\d.]+)/)[1]:0)||0;return mb-ma;});}
+      rows.forEach(function(row){var b=document.createElement('button');b.type='button';b.className='event-item';var strong=document.createElement('strong');
         var badgeText=row.badgeText||(row.alertLevel?row.alertLevel.toUpperCase():'');
         var badgeClass=row.badgeClass||(row.alertLevel?'alert-pill alert-'+row.alertLevel:'');
         if(badgeText&&badgeClass){var badge=document.createElement('span');badge.className=badgeClass;badge.textContent=badgeText;strong.appendChild(badge);}
-        strong.appendChild(document.createTextNode(row.title));var small=document.createElement('small');var parts=[row.place,row.meta,row.source].filter(Boolean);small.textContent=parts.join(' · ');b.appendChild(strong);b.appendChild(small);b.addEventListener('click',function(){if(row.position)zoomToEvent(row);else if(row.url)window.open(row.url,'_blank','noopener');});section.appendChild(b);});globalList.appendChild(section);});
+        strong.appendChild(document.createTextNode(row.title));
+        if(row._clusterLabel){var clusterBadge=document.createElement('span');clusterBadge.className='alert-pill '+(row._clusterLabel.indexOf('HIGHLY')>=0?'alert-red':'alert-orange');clusterBadge.style.cssText='margin-left:5px;font-size:7px;letter-spacing:.05em;';clusterBadge.textContent=row._clusterLabel+(row._clusterCount?' · '+row._clusterCount+'x in 7d':'');strong.appendChild(clusterBadge);}
+        var small=document.createElement('small');var parts=[row.place,row.meta,row.source].filter(Boolean);small.textContent=parts.join(' · ');b.appendChild(strong);b.appendChild(small);b.addEventListener('click',function(){if(row.position)zoomToEvent(row);else if(row.url)window.open(row.url,'_blank','noopener');});section.appendChild(b);});globalList.appendChild(section);});
     if(!globalList.children.length){var empty=document.createElement('div');empty.className='feed-label';empty.textContent='No matching events were reported by the selected feeds in the past 7 days.';globalList.appendChild(empty);}
   }
   function addFeedRow(category,title,meta,source,url,position,feature,place,alertLevel,badgeText,badgeClass){var row={category:category,title:title,meta:meta,source:source,url:url,position:position,feature:feature,place:place||'Location unavailable',alertLevel:alertLevel||'',badgeText:badgeText||'',badgeClass:badgeClass||''};globalFeedRows.push(row);return row;}
@@ -697,8 +701,29 @@
         var fs=data.features||[];
         var included=0,usgsQuakes=0;fs.forEach(function(f){var p=f.properties||{},c=f.geometry&&f.geometry.coordinates;if(!c)return;if(regionalEvents&&(c[0]<77.5||c[0]>81.1||c[1]<28.7||c[1]>31.5))return;var mag=Number(p.mag)||0;var category=p.tsunami?'Tsunamis':'Earthquakes',place=p.place||'Location unavailable',title=p.title||'Earthquake';if(!p.tsunami)usgsQuakes++;
           var entity=quakeSource.entities.add({name:title,properties:{hazardCategory:category},description:title+'<br>Magnitude: '+mag.toFixed(1)+' · Depth: '+Number(c[2]).toFixed(1)+' km<br>Tsunami flag: '+(p.tsunami?'yes':'no'),position:Cesium.Cartesian3.fromDegrees(c[0],c[1],Math.max(1000,Number(c[2])*1000)),point:{pixelSize:Math.min(18,7+mag*1.2),color:hazardColor(category),outlineColor:Cesium.Color.WHITE,outlineWidth:2,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:title+'\n'+place,font:'600 13.5px Urbanist,system-ui,sans-serif',fillColor:Cesium.Color.fromCssColorString('#edf4f7'),show:false,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#07101c').withAlpha(.96),backgroundPadding:new Cesium.Cartesian2(10,7),outlineColor:Cesium.Color.fromCssColorString('#79aaa4').withAlpha(.55),outlineWidth:1,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY}});
-          var magBText=mag>=6?'M '+mag.toFixed(1)+' STRONG':mag>=5?'M '+mag.toFixed(1)+' MOD':'M '+mag.toFixed(1);var magBClass='alert-pill '+(mag>=6?'alert-red':mag>=5?'alert-orange':mag>=3?'alert-yellow':'alert-unknown');var rowBText=p.tsunami?'TSUNAMI':magBText,rowBClass=p.tsunami?'alert-pill alert-red':magBClass;addFeedRow(category,'M '+mag.toFixed(1)+' · '+place,new Date(p.time).toLocaleString(),'USGS',p.url,[c[0],c[1],c[2]],f,place,'',rowBText,rowBClass);included++;
-        });radarData.usgs=usgsQuakes;radarData.lastRefresh=new Date().toLocaleTimeString();renderRadar();renderGlobalRows();applyHazardFilter();
+          var magBText=mag>=6?'M '+mag.toFixed(1)+' STRONG':mag>=5?'M '+mag.toFixed(1)+' MOD':'M '+mag.toFixed(1);var magBClass='alert-pill '+(mag>=6?'alert-red':mag>=5?'alert-orange':mag>=3?'alert-yellow':'alert-unknown');var rowBText=p.tsunami?'TSUNAMI':magBText,rowBClass=p.tsunami?'alert-pill alert-red':magBClass;var row=addFeedRow(category,'M '+mag.toFixed(1)+' · '+place,new Date(p.time).toLocaleString(),'USGS',p.url,[c[0],c[1],c[2]],f,place,'',rowBText,rowBClass);row._quakeLat=c[1];row._quakeLon=c[0];included++;
+        });
+        // ---- Cluster detection: tag rows that fall in a repeatedly-hit 50 km grid cell ----
+        (function(){
+          var GRID_KM=50;
+          function latBucket(lat){return Math.round(lat/(GRID_KM/111.32));}
+          function lonBucket(lat,lon){var cosLat=Math.cos(lat*Math.PI/180)||0.0001;return Math.round(lon/(GRID_KM/(111.32*cosLat)));}
+          // Build counts per bucket using all quake rows just added
+          var quakeRows=globalFeedRows.filter(function(r){return (r.category==='Earthquakes'||r.category==='Tsunamis')&&r._quakeLat!=null;});
+          var buckets={};
+          quakeRows.forEach(function(r){
+            var key=latBucket(r._quakeLat)+','+lonBucket(r._quakeLat,r._quakeLon);
+            buckets[key]=(buckets[key]||0)+1;
+          });
+          // Tag each row
+          quakeRows.forEach(function(r){
+            var key=latBucket(r._quakeLat)+','+lonBucket(r._quakeLat,r._quakeLon);
+            var cnt=buckets[key]||0;
+            if(cnt>=5){r._clusterCount=cnt;r._clusterLabel='⚠ HIGHLY PRONE';}
+            else if(cnt>=3){r._clusterCount=cnt;r._clusterLabel='RECURRING ACTIVITY';}
+          });
+        })();
+        radarData.usgs=usgsQuakes;radarData.lastRefresh=new Date().toLocaleTimeString();renderRadar();renderGlobalRows();applyHazardFilter();
         globalStatus.textContent='USGS: '+included+' earthquakes / tsunami-flagged events in the past 7 days · refreshed '+new Date().toLocaleTimeString();
       }).catch(function(err){if(requestId===globalFeedRequestId)globalStatus.textContent='USGS unavailable: '+err.message;}));
     }

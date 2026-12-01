@@ -859,6 +859,29 @@ For the selected point (Global model grid: 30.00°N, 120.00°E):
 
 **Important:** NASA model guidance is not an evacuation instruction. For immediate danger, follow official local warnings and emergency services.
 
+#### Earthquake Intelligence — Magnitude-Ranked List and Seismic Cluster Detection
+
+The earthquake feed goes beyond listing raw USGS events. Two layers of intelligence are applied every time the feed refreshes:
+
+**1. Magnitude-sorted display**
+Earthquakes are reordered from highest to lowest magnitude — M 6.4 at the top, down to M 0.7 at the bottom — so the most significant events are always immediately visible without scrolling through a time-ordered stream.
+
+**2. Seismic cluster detection**
+Every earthquake is bucketed into an approximately 50 km × 50 km geographic grid cell. If the same cell records multiple events within the 7-day window, the dashboard automatically flags those locations:
+
+| Events in cell (7 days) | Badge shown | Color |
+|:---|:---|:---|
+| 3–4 earthquakes | `RECURRING ACTIVITY · Nx in 7d` | 🟠 Orange |
+| 5 or more earthquakes | `⚠ HIGHLY PRONE · Nx in 7d` | 🔴 Red |
+
+The count `N` reflects how many USGS-reported earthquakes occurred within that 50 km cell in the past week — giving immediate context about whether a location is experiencing an isolated event or a persistent seismic sequence.
+
+<p align="center"><img src="images/Screenshot 2026-12-01 at 9.20.49AM.png" alt="EarthPulse-X earthquake list showing magnitude-sorted USGS events with HIGHLY PRONE and RECURRING ACTIVITY cluster badges — M 6.0 Alaska tagged as HIGHLY PRONE · 19x in 7d, M 5.6 Alaska as HIGHLY PRONE · 59x in 7d, and M 5.5 New Zealand as RECURRING ACTIVITY · 4x in 7d" width="900"></p>
+
+In the screenshot above, the Attu Station, Alaska region carries `⚠ HIGHLY PRONE · 59x in 7d` on two separate events — meaning 59 USGS-logged earthquakes hit that ~50 km cell in a single week, flagging it as an active seismic sequence rather than a one-off event. Hicks Bay, New Zealand shows `RECURRING ACTIVITY · 4x in 7d`, a lower but still noteworthy clustering pattern.
+
+This feature helps users distinguish **isolated earthquakes** from **seismically restless zones** without requiring any knowledge of the underlying tectonics — the data speaks for itself.
+
 #### Why This Matters
 
 | Capability | Real-World Value |
@@ -868,6 +891,7 @@ For the selected point (Global model grid: 30.00°N, 120.00°E):
 | Globe-to-ground zoom | Connects abstract alert data to real terrain in seconds |
 | NASA forecast integration | Bridges observed anomalies with what comes next — not just what is happening now |
 | Severity classification (RED / ORANGE / GREEN) | Prioritizes attention without requiring expert knowledge of each data feed |
+| Earthquake cluster detection | Identifies seismically restless zones automatically — no tectonic expertise needed |
 
 The Global Live Monitoring view transforms EARTHPULSE-X from a regional analysis tool into a **planetary Earth-system intelligence platform** — one that watches the whole Earth in real time, identifies anomalies as they emerge, and uses NASA's operational forecast models to anticipate what those anomalies may mean in the coming hours and days.
 
