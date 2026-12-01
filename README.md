@@ -147,6 +147,99 @@ Speed can affect sampling time and, for imaging sensors, motion smear relative t
 
 ---
 
+### 2. Explore World Trend — Global Climate Signal Explorer
+
+The Explore World Trend page is a planetary-scale climate-trend dashboard. It lets anyone navigate the entire Earth — continent by continent, country by country, down to the city or district level — and read out how nine atmospheric and surface variables have shifted over the 1980–2025 period. The globe in the centre rotates and re-colours in real time as the selected variable and period change, painting a heat map of rising (warm tones) and falling (cool tones) trends directly on the Earth's surface.
+
+<p align="center">
+  <img src="images/images/explore_world_dashboard.png" alt="EarthPulse-X Explore World Trend dashboard — global wind speed trend map on rotating 3-D globe" width="900"/>
+</p>
+
+<p align="center">
+  <img src="images/images/dashboard2.png" alt="EarthPulse-X Explore World Trend — Time Travel mode showing year-by-year humidity anomaly on globe" width="900"/>
+</p>
+
+#### 🔴 What the dashboard shows
+
+The left panel lists the nine tracked variables — Air temperature, Humidity, Wind speed, Precipitation, Evaporation, Surface runoff, Soil moisture, Snow amount, and Aerosols (haze). Selecting any variable immediately re-renders the globe with that variable's trend colour scale. The right panel opens a location card with three stacked sections:
+
+| Panel section | What it reports |
+|:---|:---|
+| **01 — Variable trend** | The area-weighted average rate of change for the selected region (land and sea), expressed per decade and as a total. A confidence band spans "no clear change → likely → clear change" to communicate statistical certainty. |
+| **02 — Climate fingerprint** | All 9 variables shown together with their per-decade rates and trend confidence (none / possible / strong), giving the complete multi-variable picture of how that location's climate is shifting. The fingerprint score (e.g. 2/9 or 3/9) counts how many variables show a clearly changing trend. |
+| **03 — Similar places** | Ranks other regions — within the same country and around the world — whose combined climate fingerprints most closely match the selected location, expressed as a similarity percentage. |
+
+The period strip at the top-left (1980–2025 by default) can be narrowed to any sub-range, and the **Tile view** toggle switches from the smooth 3-D globe to a flat equal-area tile grid for easier country comparison.
+
+---
+
+#### 🔴 Any country, any location — worldwide trend drill-down
+
+Because the dataset covers every grid cell on Earth, the page can zoom to any country and any administrative region. The map highlights the selected boundary in cyan and the right panel immediately updates with that location's trend card.
+
+<p align="center">
+  <img src="images/images/up.png" alt="EarthPulse-X Explore World Trend — Uttar Pradesh, India selected, showing humidity trend +0.501 g/kg per decade with climate fingerprint and similar places panel" width="900"/>
+</p>
+
+As an example, drilling into **World → Asia → India → Uttar Pradesh** on the Humidity variable shows:
+
+- **Clear change** classification — the trend is statistically unambiguous.
+- **+0.501 g/kg per decade**, meaning the air over Uttar Pradesh has become about **+2.25 g/kg more humid in total** over 1980–2025.
+- The true rate most likely falls between **0.29 and 0.69 g/kg per decade**, with less than 1-in-1,000 chance of being a statistical fluke.
+- A detected **pace change around 1990**: before 1990 humidity was falling at −1.310 g/kg/decade; after 1990 it reversed to +0.656 g/kg/decade (p < 0.01) — a sharp structural shift captured automatically.
+- The **Climate fingerprint (3/9)** shows all nine variables simultaneously: Humidity +0.501 g/kg strong, Soil moisture +1.25% possible, Evaporation +0.086 mm/day possible, while Air temperature, Precipitation, Surface runoff, Snow amount, and Aerosols show no statistically clear trend for this region.
+- The **Similar places** panel ranks Jharkhand, Bihar, and Haryana as the closest climate-fingerprint matches inside India (all 99% alike), and Pakistan, Botswana, and Namibia as the closest global matches (98%, 98%, 95%).
+
+This drill-down works for every country and sub-national unit in the dataset — the same workflow applies whether you are inspecting a Himalayan state, a desert country, or a coastal city.
+
+---
+
+#### 🔴 Trend features — variable trends, fingerprints, and similar places
+
+<p align="center">
+  <img src="images/images/f1.png" alt="EarthPulse-X trend card — variable trend section with per-decade rate, confidence band, and clear/likely/no-change classification" width="560"/>
+</p>
+
+<p align="center">
+  <img src="images/images/f2.png" alt="EarthPulse-X trend card — climate fingerprint showing all 9 variables with rates and confidence, plus similar places ranking by fingerprint similarity" width="560"/>
+</p>
+
+The trend card for each location is built from three features:
+
+**Variable trend (section 01).** The headline number is the per-decade rate for the selected variable. A horizontal confidence bar spans the three possible verdicts — *No clear change*, *Likely change*, *Clear change* — and an underlined explanation translates the statistical result into plain language (e.g. "The air is getting more humid"). Toggle between **Per decade** and **Total** to switch between rate and cumulative change since 1980.
+
+**Climate fingerprint (section 02).** All nine variables are listed with their individual per-decade rates and a bar showing how that rate compares to a typical large change worldwide. The confidence label beside each — *none*, *possible*, *strong* — reflects how clearly the trend stands above natural variability. The fingerprint score (e.g. 3/9) is the count of variables with a *clearly changing* trend for that location. Selecting any row switches the globe to that variable without leaving the panel.
+
+**Similar places (section 03).** The panel computes a multi-variable fingerprint similarity score and ranks other regions by how closely they match — both within the same country and globally. This helps identify whether a region's observed pattern of change is unusual or shared by places with comparable geography and climate.
+
+---
+
+#### 🔴 Seasonal breakdown — All year, Winter, Spring, Summer, Autumn
+
+<p align="center">
+  <img src="images/images/f3.png" alt="EarthPulse-X seasonal filter tabs — All year, Winter, Spring, Summer, Autumn" width="600"/>
+</p>
+
+Every trend card can be filtered by season using the tab bar at the top of the location panel. Switching between **All year**, **Winter**, **Spring**, **Summer**, and **Autumn** re-computes the trend using only observations from that season's months, so you can see whether a signal is driven by one part of the year or is consistent year-round.
+
+For example, selecting Summer for Shanxi (China) or Saudi Arabia narrows the humidity and temperature trend to June–August only, often revealing stronger or weaker signals than the annual aggregate. This seasonal decomposition is available for all nine variables and all locations on the globe.
+
+---
+
+#### 🔴 Time Travel — year-by-year animation
+
+<p align="center">
+  <img src="images/images/timeline.png" alt="EarthPulse-X Time Travel mode — animated year-by-year humidity anomaly on 3-D globe with playback controls and 1980–2025 timeline scrubber" width="900"/>
+</p>
+
+The **Time Travel** button (top-right of the dashboard) replaces the long-term trend map with a year-by-year animation of the selected variable's anomaly — the departure from the 1991–2020 baseline for each year. The globe re-colours every frame, turning the 45-year record into a visual time-lapse of how the Earth's surface signal has evolved.
+
+The timeline scrubber at the bottom of the screen shows the full 1980–2025 strip as a colour-coded bar (blue for below-normal, red for above-normal years). Playback speed can be set to **1×, 2×, or 4×**, and a **5-year average** smoothing option reduces year-to-year noise to make the longer-term drift more visible. The year counter and current anomaly value update live in the top-left corner of the globe — for instance, displaying *2001 · Humidity · −0.07 g/kg difference from the 1991–2020 normal* while the animation plays.
+
+Hovering or scrubbing to any year pauses the animation and shows that year's anomaly map, letting you compare specific events (e.g. an El Niño year) against the baseline.
+
+---
+
 ### 3. Uttarakhand Observation — Multi-Sensor Data and Map Processing
 
 The Uttarakhand Observation page is the regional data-inspection view. It lets a user choose an environmental signal and month, inspect its spatial pattern over the state, compare valid-pixel coverage and quality-screening options, and review regional or district summaries. The map combines a gridded observation layer with Uttarakhand's state and district boundaries. The boundaries provide geographic context; the raster cells carry the measured or derived signal values.
