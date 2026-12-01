@@ -179,11 +179,11 @@ The simulated trajectories are aggregated using empirical percentiles.
 
 **80% Prediction Interval:**
 
-$$\boxed{PI_{80\%} = [Q_{0.10},\ Q_{0.90}]}$$
+$$\boxed{PI_{80} = [Q_{0.10},\; Q_{0.90}]}$$
 
 **95% Prediction Interval:**
 
-$$\boxed{PI_{95\%} = [Q_{0.025},\ Q_{0.975}]}$$
+$$\boxed{PI_{95} = [Q_{0.025},\; Q_{0.975}]}$$
 
 Where $Q_p$ represents the empirical $p$-th percentile of simulated predictions.
 
@@ -243,11 +243,11 @@ The resulting prediction intervals are constructed around the point forecast usi
 
 **80% Prediction Interval:**
 
-$$\boxed{PI_{80\%} = \left[\hat{Y}_{T+h} - R_{80},\ \hat{Y}_{T+h} + R_{80}\right]}$$
+$$\boxed{PI_{80} = \bigl[\,\hat{Y}_{T+h} - R_{80},\;\hat{Y}_{T+h} + R_{80}\,\bigr]}$$
 
 **95% Prediction Interval:**
 
-$$\boxed{PI_{95\%} = \left[\hat{Y}_{T+h} - R_{95},\ \hat{Y}_{T+h} + R_{95}\right]}$$
+$$\boxed{PI_{95} = \bigl[\,\hat{Y}_{T+h} - R_{95},\;\hat{Y}_{T+h} + R_{95}\,\bigr]}$$
 
 This additional calibration step helps prevent uncertainty intervals from becoming unrealistically narrow.
 
