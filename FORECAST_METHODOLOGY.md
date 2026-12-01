@@ -392,60 +392,93 @@ This feature improves interpretability by showing historical environmental situa
 
 The complete methodology follows this sequence:
 
-```
-Historical Satellite Observations
-  └── LST · NDVI · SMAP-AM · SMAP-PM · GPM (Apr 2015 – Sep 2025, 126 months)
-        │
-        ▼
-Feature Engineering
-  └── AR Lags [t-1, t-2, t-3, t-6, t-12]
-      + Fourier Harmonics [sin/cos, k=1,2,3]
-      + Linear Trend Index [i/n]
-        │
-        ▼
-Automated Model Selection
-  └── Expanding-Window Rolling Cross-Validation
-      Evaluates 4 candidate configurations → selects lowest MAE per variable
-        │
-        ▼
-Seasonal Autoregressive Ridge Regression
-  └── Ridge(α) fitted on scaled feature matrix
-      In-sample residuals computed
-        │
-        ▼
-Recursive Multi-Step Forecasting
-  └── h-step-ahead point forecast via recursive lag updates
-        │
-        ▼
-Empirical Residual Bootstrap
-  └── 1,000 simulated forecast trajectories
-      Noise sampled from empirical residual distribution
-        │
-        ▼
-Walk-Forward Conformal Calibration
-  └── 12-split expanding CV → held-out absolute errors
-      Conformal quantile radii computed per lead step
-      Final radius = max(bootstrap radius, CV radius)
-        │
-        ▼
-Final Forecasts with Uncertainty Bands
-  └── Point forecast
-      80% Prediction Interval [P10, P90]
-      95% Prediction Interval [P2.5, P97.5]
-        │
-        ▼
-Multi-Variable Drought Risk Assessment
-  └── PDSI-inspired weighted Z-score composite
-      Logistic scaling → 0–100 drought risk score
-        │
-        ▼
-Historical Analogue Identification (Forecast Echoes)
-  └── Euclidean distance in Z-score space
-      Closest same-calendar-month historical match
-        │
-        ▼
-Environmental Forecast Interpretation and Visualization
-```
+<table>
+<tr>
+<td align="center" width="18%">
+
+**① Input Data**
+
+🛰️ Monthly Satellite<br>Time Series<br><br>LST · NDVI<br>SMAP-AM · SMAP-PM<br>GPM<br><br><sub>Apr 2015 – Sep 2025<br>126 months</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**② Feature Engineering**
+
+🔧 AR Lags<br><sub>t-1, t-2, t-3, t-6, t-12</sub><br><br>〰️ Fourier Harmonics<br><sub>sin/cos, k = 1, 2, 3</sub><br><br>📈 Linear Trend<br><sub>i / n</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**③ Model Selection**
+
+🔍 Rolling CV<br><br>Expanding-window MAE<br>across 4 configs<br><br><sub>Selects best lag depth,<br>Fourier order & α<br>per variable</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**④ SeasonalAR Ridge**
+
+🧠 Ridge Regression<br><br>Fitted on scaled<br>feature matrix<br><br><sub>In-sample residuals<br>computed for<br>bootstrap</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**⑤ Recursive Forecast**
+
+🔮 h-step-ahead<br><br>Lag buffer updated<br>at each step<br><br><sub>Point forecast<br>path generated<br>recursively</sub>
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center" width="18%">
+
+**⑥ Residual Bootstrap**
+
+🎲 1,000 simulated<br>forecast paths<br><br>Residuals resampled<br>with replacement<br><br><sub>Empirical distribution —<br>no Gaussian<br>assumption</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**⑦ Conformal Calibration**
+
+📐 Walk-Forward CV<br>12 splits<br><br>Held-out absolute<br>errors per lead<br><br><sub>Final radius =<br>max(bootstrap, CV)<br>radius</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**⑧ Uncertainty Bands**
+
+📊 Prediction Intervals<br><br>80% PI → [P10, P90]<br>95% PI → [P2.5, P97.5]<br><br><sub>Point forecast +<br>calibrated bands<br>per variable</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**⑨ Drought Risk Score**
+
+🏜️ PDSI-Inspired<br>Composite Index<br><br>Weighted Z-score<br>→ logistic scaling<br><br><sub>0 = no risk<br>100 = extreme<br>drought signal</sub>
+
+</td>
+<td align="center" width="4%">➜</td>
+<td align="center" width="18%">
+
+**⑩ Forecast Echoes**
+
+🪞 Historical Analogue<br><br>Euclidean distance<br>in Z-score space<br><br><sub>Closest same-month<br>historical pattern<br>identified</sub>
+
+</td>
+</tr>
+</table>
 
 ---
 
