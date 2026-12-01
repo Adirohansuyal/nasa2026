@@ -26,6 +26,65 @@
 
 ---
 
+## 📋 Dashboard Navigation
+
+<table>
+<tr>
+<td align="center" width="25%">
+  <b>#1</b><br/>Live Satellite Orbit Tracker<br/><br/>
+  <a href="#1-overview--live-satellite-orbit-tracker"><img src="https://img.shields.io/badge/Jump%20To-%231-1a73e8?style=flat-square" alt="Jump to 1"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#2</b><br/>Explore World Trend<br/><br/>
+  <a href="#2-explore-world-trend--global-climate-signal-explorer"><img src="https://img.shields.io/badge/Jump%20To-%232-1a73e8?style=flat-square" alt="Jump to 2"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#3</b><br/>Uttarakhand Observation<br/><br/>
+  <a href="#3-uttarakhand-observation--multi-sensor-data-and-map-processing"><img src="https://img.shields.io/badge/Jump%20To-%233-1a73e8?style=flat-square" alt="Jump to 3"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#4</b><br/>Land Cover<br/><br/>
+  <a href="#4-land-cover--district-distribution-maps-and-trends"><img src="https://img.shields.io/badge/Jump%20To-%234-1a73e8?style=flat-square" alt="Jump to 4"/></a>
+</td>
+</tr>
+<tr>
+<td align="center" width="25%">
+  <b>#5</b><br/>Trends<br/><br/>
+  <a href="#5-trends--comparative-estimation-using-ols-and-sens-slope"><img src="https://img.shields.io/badge/Jump%20To-%235-1a73e8?style=flat-square" alt="Jump to 5"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#6</b><br/>Anomalies<br/><br/>
+  <a href="#6-anomalies--anomaly-and-hazard-intelligence"><img src="https://img.shields.io/badge/Jump%20To-%236-1a73e8?style=flat-square" alt="Jump to 6"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#7</b><br/>Connections<br/><br/>
+  <a href="#7-connections--spatial-interaction-network"><img src="https://img.shields.io/badge/Jump%20To-%237-1a73e8?style=flat-square" alt="Jump to 7"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#8</b><br/>Forecasts<br/><br/>
+  <a href="#8-forecasts--seasonal-autoregressive-ridge-regression-with-uncertainty-bands"><img src="https://img.shields.io/badge/Jump%20To-%238-1a73e8?style=flat-square" alt="Jump to 8"/></a>
+</td>
+</tr>
+<tr>
+<td align="center" width="25%">
+  <b>#8b</b><br/>Pixel Hotspots<br/><br/>
+  <a href="#8b-pixel-hotspots--where-anomalies-cluster"><img src="https://img.shields.io/badge/Jump%20To-%238b-f57c00?style=flat-square" alt="Jump to 8b"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#9</b><br/>Causal Discovery<br/><br/>
+  <a href="#9-causal-discovery--methodology"><img src="https://img.shields.io/badge/Jump%20To-%239-1a73e8?style=flat-square" alt="Jump to 9"/></a>
+</td>
+<td align="center" width="25%">
+  <b>#10</b><br/>Global Live Monitoring<br/><br/>
+  <a href="#10-global-live-monitoring--earthpulse-live-event-radar"><img src="https://img.shields.io/badge/Jump%20To-%2310-1a73e8?style=flat-square" alt="Jump to 10"/></a>
+</td>
+<td align="center" width="25%">
+</td>
+</tr>
+</table>
+
+---
+
 ## What is EARTHPULSE-X?
 
 **EARTHPULSE-X is a research-oriented Earth-observation analysis platform built for NASA Space Apps Challenge 2026: “Be an Earth System Trend Detective.”** It brings satellite-derived environmental records, spatial analysis, statistical trend tests, physical plausibility checks, and evidence-grounded explanations into one workflow focused on Uttarakhand, India.
