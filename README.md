@@ -26,28 +26,28 @@
 
 ---
 
-## 🟢 Dashboard Navigation
+## 🟢 Dashboard Navigation — click any button to jump directly to that chapter
 
 <table>
 <tr>
 <td align="center" width="25%">
   <a href="#1-overview--live-satellite-orbit-tracker">
-    <img src="https://img.shields.io/badge/01-LIVE%20SATELLITE%20ORBIT%20TRACKER-0d47a1?style=for-the-badge" alt="01" width="240"/>
+    <img src="https://img.shields.io/badge/01-LIVE_SATELLITE_ORBIT_TRACKER-0d47a1?style=for-the-badge" alt="01" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#2-explore-world-trend--global-climate-signal-explorer">
-    <img src="https://img.shields.io/badge/02-EXPLORE%20WORLD%20TREND%20%20%20%20%20%20%20-1565c0?style=for-the-badge" alt="02" width="240"/>
+    <img src="https://img.shields.io/badge/02-EXPLORE__WORLD__TREND_________-1565c0?style=for-the-badge" alt="02" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#3-uttarakhand-observation--multi-sensor-data-and-map-processing">
-    <img src="https://img.shields.io/badge/03-UTTARAKHAND%20OBSERVATION%20%20%20-1976d2?style=for-the-badge" alt="03" width="240"/>
+    <img src="https://img.shields.io/badge/03-UTTARAKHAND__OBSERVATION______-1976d2?style=for-the-badge" alt="03" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#4-land-cover--district-distribution-maps-and-trends">
-    <img src="https://img.shields.io/badge/04-LAND%20COVER%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-2e7d32?style=for-the-badge" alt="04" width="240"/>
+    <img src="https://img.shields.io/badge/04-LAND__COVER___________________-2e7d32?style=for-the-badge" alt="04" width="260"/>
   </a>
 </td>
 </tr>
@@ -55,22 +55,22 @@
 <tr>
 <td align="center" width="25%">
   <a href="#5-trends--comparative-estimation-using-ols-and-sens-slope">
-    <img src="https://img.shields.io/badge/05-TRENDS%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-00695c?style=for-the-badge" alt="05" width="240"/>
+    <img src="https://img.shields.io/badge/05-TRENDS_____________________--00695c?style=for-the-badge" alt="05" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#6-anomalies--anomaly-and-hazard-intelligence">
-    <img src="https://img.shields.io/badge/06-ANOMALIES%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-e65100?style=for-the-badge" alt="06" width="240"/>
+    <img src="https://img.shields.io/badge/06-ANOMALIES__________________--e65100?style=for-the-badge" alt="06" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#7-connections--spatial-interaction-network">
-    <img src="https://img.shields.io/badge/07-CONNECTIONS%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-6a1b9a?style=for-the-badge" alt="07" width="240"/>
+    <img src="https://img.shields.io/badge/07-CONNECTIONS________________--6a1b9a?style=for-the-badge" alt="07" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#8-forecasts--seasonal-autoregressive-ridge-regression-with-uncertainty-bands">
-    <img src="https://img.shields.io/badge/08-FORECASTS%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-283593?style=for-the-badge" alt="08" width="240"/>
+    <img src="https://img.shields.io/badge/08-FORECASTS__________________--283593?style=for-the-badge" alt="08" width="260"/>
   </a>
 </td>
 </tr>
@@ -78,17 +78,17 @@
 <tr>
 <td align="center" width="25%">
   <a href="#8b-pixel-hotspots--where-anomalies-cluster">
-    <img src="https://img.shields.io/badge/08B-PIXEL%20HOTSPOTS%20%20%20%20%20%20%20%20%20%20%20%20%20%20-bf360c?style=for-the-badge" alt="08b" width="240"/>
+    <img src="https://img.shields.io/badge/08B-PIXEL__HOTSPOTS_____________-bf360c?style=for-the-badge" alt="08b" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#9-causal-discovery--methodology">
-    <img src="https://img.shields.io/badge/09-CAUSAL%20DISCOVERY%20%20%20%20%20%20%20%20%20%20%20%20-4527a0?style=for-the-badge" alt="09" width="240"/>
+    <img src="https://img.shields.io/badge/09-CAUSAL__DISCOVERY__________--4527a0?style=for-the-badge" alt="09" width="260"/>
   </a>
 </td>
 <td align="center" width="25%">
   <a href="#10-global-live-monitoring--earthpulse-live-event-radar">
-    <img src="https://img.shields.io/badge/10-GLOBAL%20LIVE%20MONITORING%20%20%20%20%20-00838f?style=for-the-badge" alt="10" width="240"/>
+    <img src="https://img.shields.io/badge/10-GLOBAL__LIVE__MONITORING____-00838f?style=for-the-badge" alt="10" width="260"/>
   </a>
 </td>
 <td align="center" width="25%"></td>
