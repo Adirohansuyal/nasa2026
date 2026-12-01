@@ -876,7 +876,7 @@ Every earthquake is bucketed into an approximately 50 km × 50 km geographic gri
 
 The count `N` reflects how many USGS-reported earthquakes occurred within that 50 km cell in the past week — giving immediate context about whether a location is experiencing an isolated event or a persistent seismic sequence.
 
-<p align="center"><img src="images/Screenshot 2026-12-01 at 9.20.49AM.png" alt="EarthPulse-X earthquake list showing magnitude-sorted USGS events with HIGHLY PRONE and RECURRING ACTIVITY cluster badges — M 6.0 Alaska tagged as HIGHLY PRONE · 19x in 7d, M 5.6 Alaska as HIGHLY PRONE · 59x in 7d, and M 5.5 New Zealand as RECURRING ACTIVITY · 4x in 7d" width="900"></p>
+<p align="center"><img src="images/earthquake-cluster-detection.png" alt="EarthPulse-X earthquake list showing magnitude-sorted USGS events with HIGHLY PRONE and RECURRING ACTIVITY cluster badges — M 6.0 Alaska tagged as HIGHLY PRONE · 19x in 7d, M 5.6 Alaska as HIGHLY PRONE · 59x in 7d, and M 5.5 New Zealand as RECURRING ACTIVITY · 4x in 7d" width="900"></p>
 
 In the screenshot above, the Attu Station, Alaska region carries `⚠ HIGHLY PRONE · 59x in 7d` on two separate events — meaning 59 USGS-logged earthquakes hit that ~50 km cell in a single week, flagging it as an active seismic sequence rather than a one-off event. Hicks Bay, New Zealand shows `RECURRING ACTIVITY · 4x in 7d`, a lower but still noteworthy clustering pattern.
 
