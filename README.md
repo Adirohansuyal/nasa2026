@@ -31,55 +31,67 @@
 <table>
 <tr>
 <td align="center" width="25%">
-  <b>#1</b><br/>Live Satellite Orbit Tracker<br/><br/>
-  <a href="#1-overview--live-satellite-orbit-tracker"><img src="https://img.shields.io/badge/Jump%20To-%231-1a73e8?style=flat-square" alt="Jump to 1"/></a>
+  <a href="#1-overview--live-satellite-orbit-tracker">
+    <img src="https://img.shields.io/badge/01-🛰️%20Live%20Satellite%20Orbit%20Tracker-0d47a1?style=for-the-badge&logoColor=white" alt="01 · Live Satellite Orbit Tracker" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#2</b><br/>Explore World Trend<br/><br/>
-  <a href="#2-explore-world-trend--global-climate-signal-explorer"><img src="https://img.shields.io/badge/Jump%20To-%232-1a73e8?style=flat-square" alt="Jump to 2"/></a>
+  <a href="#2-explore-world-trend--global-climate-signal-explorer">
+    <img src="https://img.shields.io/badge/02-🌍%20Explore%20World%20Trend-1565c0?style=for-the-badge&logoColor=white" alt="02 · Explore World Trend" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#3</b><br/>Uttarakhand Observation<br/><br/>
-  <a href="#3-uttarakhand-observation--multi-sensor-data-and-map-processing"><img src="https://img.shields.io/badge/Jump%20To-%233-1a73e8?style=flat-square" alt="Jump to 3"/></a>
+  <a href="#3-uttarakhand-observation--multi-sensor-data-and-map-processing">
+    <img src="https://img.shields.io/badge/03-🗺️%20Uttarakhand%20Observation-1976d2?style=for-the-badge&logoColor=white" alt="03 · Uttarakhand Observation" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#4</b><br/>Land Cover<br/><br/>
-  <a href="#4-land-cover--district-distribution-maps-and-trends"><img src="https://img.shields.io/badge/Jump%20To-%234-1a73e8?style=flat-square" alt="Jump to 4"/></a>
+  <a href="#4-land-cover--district-distribution-maps-and-trends">
+    <img src="https://img.shields.io/badge/04-🌿%20Land%20Cover-2e7d32?style=for-the-badge&logoColor=white" alt="04 · Land Cover" width="100%"/>
+  </a>
 </td>
 </tr>
+<tr><td colspan="4"><br/></td></tr>
 <tr>
 <td align="center" width="25%">
-  <b>#5</b><br/>Trends<br/><br/>
-  <a href="#5-trends--comparative-estimation-using-ols-and-sens-slope"><img src="https://img.shields.io/badge/Jump%20To-%235-1a73e8?style=flat-square" alt="Jump to 5"/></a>
+  <a href="#5-trends--comparative-estimation-using-ols-and-sens-slope">
+    <img src="https://img.shields.io/badge/05-📈%20Trends-00695c?style=for-the-badge&logoColor=white" alt="05 · Trends" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#6</b><br/>Anomalies<br/><br/>
-  <a href="#6-anomalies--anomaly-and-hazard-intelligence"><img src="https://img.shields.io/badge/Jump%20To-%236-1a73e8?style=flat-square" alt="Jump to 6"/></a>
+  <a href="#6-anomalies--anomaly-and-hazard-intelligence">
+    <img src="https://img.shields.io/badge/06-⚡%20Anomalies-e65100?style=for-the-badge&logoColor=white" alt="06 · Anomalies" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#7</b><br/>Connections<br/><br/>
-  <a href="#7-connections--spatial-interaction-network"><img src="https://img.shields.io/badge/Jump%20To-%237-1a73e8?style=flat-square" alt="Jump to 7"/></a>
+  <a href="#7-connections--spatial-interaction-network">
+    <img src="https://img.shields.io/badge/07-🔗%20Connections-6a1b9a?style=for-the-badge&logoColor=white" alt="07 · Connections" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#8</b><br/>Forecasts<br/><br/>
-  <a href="#8-forecasts--seasonal-autoregressive-ridge-regression-with-uncertainty-bands"><img src="https://img.shields.io/badge/Jump%20To-%238-1a73e8?style=flat-square" alt="Jump to 8"/></a>
+  <a href="#8-forecasts--seasonal-autoregressive-ridge-regression-with-uncertainty-bands">
+    <img src="https://img.shields.io/badge/08-🔮%20Forecasts-283593?style=for-the-badge&logoColor=white" alt="08 · Forecasts" width="100%"/>
+  </a>
 </td>
 </tr>
+<tr><td colspan="4"><br/></td></tr>
 <tr>
 <td align="center" width="25%">
-  <b>#8b</b><br/>Pixel Hotspots<br/><br/>
-  <a href="#8b-pixel-hotspots--where-anomalies-cluster"><img src="https://img.shields.io/badge/Jump%20To-%238b-f57c00?style=flat-square" alt="Jump to 8b"/></a>
+  <a href="#8b-pixel-hotspots--where-anomalies-cluster">
+    <img src="https://img.shields.io/badge/08b-🔥%20Pixel%20Hotspots-bf360c?style=for-the-badge&logoColor=white" alt="08b · Pixel Hotspots" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#9</b><br/>Causal Discovery<br/><br/>
-  <a href="#9-causal-discovery--methodology"><img src="https://img.shields.io/badge/Jump%20To-%239-1a73e8?style=flat-square" alt="Jump to 9"/></a>
+  <a href="#9-causal-discovery--methodology">
+    <img src="https://img.shields.io/badge/09-🧬%20Causal%20Discovery-4527a0?style=for-the-badge&logoColor=white" alt="09 · Causal Discovery" width="100%"/>
+  </a>
 </td>
 <td align="center" width="25%">
-  <b>#10</b><br/>Global Live Monitoring<br/><br/>
-  <a href="#10-global-live-monitoring--earthpulse-live-event-radar"><img src="https://img.shields.io/badge/Jump%20To-%2310-1a73e8?style=flat-square" alt="Jump to 10"/></a>
+  <a href="#10-global-live-monitoring--earthpulse-live-event-radar">
+    <img src="https://img.shields.io/badge/10-🌐%20Global%20Live%20Monitoring-00838f?style=for-the-badge&logoColor=white" alt="10 · Global Live Monitoring" width="100%"/>
+  </a>
 </td>
-<td align="center" width="25%">
-</td>
+<td align="center" width="25%"></td>
 </tr>
 </table>
 
