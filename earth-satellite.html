@@ -284,7 +284,7 @@
   globe.showGroundAtmosphere = true;
   globe.baseColor = Cesium.Color.fromCssColorString('#02030a');
   scene.skyAtmosphere.show = true;
-  scene.highDynamicRange = true;
+  scene.highDynamicRange = false;
   scene.screenSpaceCameraController.minimumZoomDistance = 3;      // metres above the ground
   scene.screenSpaceCameraController.maximumZoomDistance = 4.0e7;
   // Keep Cesium's native right-drag and pinch controls; wheel zoom is eased below.
@@ -292,12 +292,12 @@
   scene.screenSpaceCameraController.inertiaSpin = 0.84;
   scene.screenSpaceCameraController.inertiaTranslate = 0.84;
   scene.screenSpaceCameraController.inertiaZoom = 0.84;
-  // Premium globe rendering — sharp tiles, full anti-aliasing, vivid atmosphere.
+  // Sharp tiles, MSAA anti-aliasing, natural atmosphere.
   globe.maximumScreenSpaceError = 0.6;
   globe.tileCacheSize = 512;
   scene.postProcessStages.fxaa.enabled = true;
-  globe.atmosphereSaturationShift = 0.22;
-  globe.atmosphereBrightnessShift = 0.06;
+  globe.atmosphereSaturationShift = 0.06;
+  globe.atmosphereBrightnessShift = 0.03;
   globe.terrainExaggeration = 1.18;
   scene.msaaSamples = 4;
 
@@ -318,11 +318,11 @@
   Cesium.ArcGisMapServerImageryProvider.fromUrl(ESRI,{enablePickFeatures:false,maximumLevel:19,credit:ESRI_CREDIT})
     .then(function(provider){
       addDay(provider);
-      // Premium satellite look: deep contrast, vivid colours, sharp gamma.
-      dayLayer.saturation=1.18;
-      dayLayer.contrast=1.32;
-      dayLayer.gamma=0.82;
-      dayLayer.brightness=1.06;
+      // Natural premium satellite look — realistic colours, sharp contrast.
+      dayLayer.saturation=1.05;
+      dayLayer.contrast=1.18;
+      dayLayer.gamma=0.86;
+      dayLayer.brightness=1.02;
     })
     .catch(function(){
       addDay(new Cesium.UrlTemplateImageryProvider({url:ESRI+'/tile/{z}/{y}/{x}',maximumLevel:19,credit:ESRI_CREDIT}));
