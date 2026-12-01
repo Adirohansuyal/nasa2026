@@ -1,7 +1,7 @@
 <p align="center"><img src="images/earthpulse-readme-banner.jpg" alt="EarthPulse-X — Uncertainty-Guided Earth System Intelligence, NASA Space Apps Challenge 2026, Uttarakhand, India. Collage of project images." width="100%"></p>
 
 <p align="center">
-  <a href="https://thunderous-otter-920a93.netlify.app/">
+  <a href="https://benevolent-pothos-a19117.netlify.app/">
     <img src="https://img.shields.io/badge/🚀%20Live%20Demo-Visit%20Now-00c853?style=for-the-badge&logoColor=white" alt="Live Demo"/>
   </a>
   &nbsp;
@@ -100,7 +100,7 @@ The project harmonizes the selected observations to monthly NetCDF grids in the 
 </tr>
 <tr>
 <td colspan="2" align="center">
-  <a href="https://thunderous-otter-920a93.netlify.app/">
+  <a href="https://benevolent-pothos-a19117.netlify.app/">
     <img src="https://img.shields.io/badge/OPEN_EARTHPULSE_LIVE_DASHBOARD-Visit_the_deployed_app-0f766e?style=for-the-badge&labelColor=102a36" alt="Open the EARTHPULSE-X live dashboard"/>
   </a><br/><br/>
   <sub>Explore the deployed Earth system intelligence dashboard</sub>
@@ -993,7 +993,7 @@ nasa2026/
 ---
 
 <p align="center">
-  <a href="https://thunderous-otter-920a93.netlify.app/">
+  <a href="https://benevolent-pothos-a19117.netlify.app/">
     <img src="https://img.shields.io/badge/🚀%20LIVE%20DEMO-Open%20EarthPulse--X-00c853?style=for-the-badge&labelColor=0d1f2d" alt="Live Demo"/>
   </a>
 </p>
