@@ -554,7 +554,7 @@ For each scenario evaluation, the engine:
 3. **Selects the primary rule** — the one with the highest base weight.
 4. **Computes the physics-expected direction**:
 
-$$\boxed{d_{\text{physics}} = \text{rule.expected\_direction} \times \text{sign}(\Delta Z_{\text{source}})}$$
+$$\boxed{d_{\text{physics}} = d_{\text{expected}} \times \text{sign}(\Delta Z_{\text{source}})}$$
 
 5. **Determines the model's output direction**:
 
