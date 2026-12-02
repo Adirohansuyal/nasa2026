@@ -905,6 +905,61 @@ The example output for NDVI "Higher than usual":
 
 ---
 
+### 🔴 Reading the Screenshots
+
+**Screenshot 1 — Controls and Map**
+
+<p align="center">
+  <img src="images/cluster1.png" alt="Pixel Hotspots — Controls and Map" width="900"/>
+</p>
+
+**Selected Settings**
+
+| Setting | Value | What it means |
+|:---|:---|:---|
+| View | Recurring Locations | Examines the entire 2015–2025 record — not a single month |
+| Satellite Signal | Vegetation Greenness (NDVI) | Only NDVI anomalies are analysed |
+| Direction | Higher than usual | Locations where NDVI was unexpectedly dense/green |
+| Minimum Strength | 3.5σ | Only pixels 3.5 standard deviations above seasonal normal pass — a very strict threshold |
+| Neighbourhood | 13 km | Two pixels can merge into one cluster if within 13 km (covers diagonal 9 km neighbours) |
+| Nearby Cells | 3 | A group needs at least 3 cells to qualify — isolated pixels are discarded as noise |
+| Min Flagged Months | 3 months | A location must cross the threshold in ≥ 3 distinct months — one-off spikes are filtered out |
+
+**4 Metric Cards**
+
+| Card | Value | Meaning |
+|:---|:---|:---|
+| Clusters | 3 | Only 3 geographic zones in Uttarakhand meet all conditions |
+| Cells in Clusters | 32 | 32 satellite grid cells across those 3 clusters (~9 km × 9 km each) |
+| Largest Cluster | 20 cells | The biggest cluster holds 20 cells |
+| Largest Footprint | 1,622.9 km² | Roughly the size of a large Uttarakhand district |
+
+**What the map shows:** Three groups of colored patches on Uttarakhand — top-left (Pauri Garhwal, smaller cluster), middle (Dehradun, 3-cell cluster), and lower-right (Nainital, the largest with 20 cells spread across the map). Each colored square is a real 9 km satellite grid cell that recorded NDVI above 3.5σ in at least 3 distinct months.
+
+---
+
+**Screenshot 2 — Cluster Table**
+
+<p align="center">
+  <img src="images/cluster2.png" alt="Pixel Hotspots — Cluster Summary Table" width="900"/>
+</p>
+
+| Hotspot | District | Grid Cells | Pixel-Month Flags | Mean Anomaly (σ) | Strongest (σ) | Area |
+|:---|:---|:---:|:---:|:---:|:---:|:---|
+| H01 | Nainital | 20 | 69 | 4.26 | **7.08** | 1,622.9 km² |
+| H03 | Pauri Garhwal | 9 | 33 | 4.31 | 5.99 | 730.3 km² |
+| H02 | Dehradun | 3 | 10 | **4.44** | 6.93 | 243.4 km² |
+
+- **H01 Nainital** — largest cluster (20 cells, 1,622 km²). 69 pixel-month flags means the threshold was crossed 69 times across all cell-month pairs (~3.5 flagged months per cell on average). Peak reading of 7.08σ is extremely unusual.
+- **H02 Dehradun** — only 3 cells but the highest mean anomaly (4.44σ) — the most intense cluster on average despite being the smallest geographically.
+- **H03 Pauri Garhwal** — sits in between at 9 cells, 33 flags, ~730 km².
+
+> Isolated cells that did not fit into any cluster are excluded as noise. The district label marks the cluster centroid — the footprint can cross district boundaries.
+
+**One-line summary:** Across the entire 10-year record, only 3 geographic zones in Uttarakhand repeatedly showed significantly higher NDVI than their seasonal normal — Nainital is the largest (20 cells, 1,622 km²), Dehradun is the most intense on average (4.44σ), and Pauri Garhwal lies in between.
+
+---
+
 ### 9. Causal Discovery — Methodology
 
 The Causal Discovery page explores how four monthly satellite signals move together across Uttarakhand and whether a change in one signal is associated with a change in another signal in a later month.
