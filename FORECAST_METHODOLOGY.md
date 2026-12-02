@@ -605,6 +605,21 @@ Because 20 pairs are tested simultaneously, raw p-values are adjusted using the 
 
 ### Screenshot 1 — The Scenario Interface
 
+This is the main control panel where you ask the "what if" question.
+
+Think of it like this: you're telling the tool — *"Imagine rainfall was much higher than usual this October. What would happen to the land surface temperature two months later?"*
+
+Here's what each setting means in plain terms:
+
+- **Look-back depth (3 months)** — The tool looks at the past 3 months of satellite data to understand the current state of the environment before making any prediction.
+- **Set a signal: Precipitation (GPM)** — You are choosing rainfall as the variable you want to "push." You're asking: what if rainfall changes?
+- **See response in: Land Surface Temperature (LST)** — You want to see how the ground temperature reacts to that rainfall change.
+- **Source vs usual (+1.00 SD)** — You're setting rainfall to be one standard deviation above its usual October level — roughly 20% higher than normal. Not extreme, but noticeably above average.
+- **Check target after: 2 months** — You're not asking about an immediate effect. You're asking: two months from now, in December, what does the temperature look like?
+
+**What the tool tells you:**
+The tool predicts that land surface temperature in November 2025 would be **slightly cooler** than if rainfall had stayed normal — about 0.08 standard deviations below the baseline. The chart shows this visually: the "what-if" line (solid teal) dips just below the "normal forecast" line (dashed) after the rainfall is increased. The gap is small but consistent — more rain leads to slightly cooler ground.
+
 <p align="center">
   <img src="images/Screenshot-2026-12-02-10.29.00AM.png" alt="Lagged Earth-System Links — What-If Scenario Interface" width="100%"/>
 </p>
@@ -612,6 +627,28 @@ Because 20 pairs are tested simultaneously, raw p-values are adjusted using the 
 ---
 
 ### Screenshot 2 — The Physics Confidence Check
+
+After the tool gives its prediction, it immediately asks itself: *"Does this result actually make sense according to real Earth science?"*
+
+This is not just a number-crunching check — the tool has a built-in library of physical laws and it cross-examines its own answer against them.
+
+Here is what happens step by step:
+
+**Step 1 — What season is it?**
+October falls in the **post-monsoon period** (Oct–Nov). This matters because the same rainfall has different effects in June versus October. The tool knows that in post-monsoon, soils still hold moisture from the rainy season, so the land is already somewhat wet.
+
+**Step 2 — Which physical law applies here?**
+For the pair *rainfall → land temperature* in post-monsoon, the tool picks the **Penman–Monteith Equation** — a well-established law in hydrology. In simple terms: *more rain means more moisture in the soil, which means more water evaporates, and evaporation consumes heat energy — so the surface cools down.*
+
+**Step 3 — Does the model agree with the physics?**
+Physics expects the temperature to **fall** (because of that evaporation cooling effect).
+The model also says temperature **fell** (by −0.053 SD).
+They agree. ✅
+
+**Step 4 — Verdict**
+Since both the physics and the model point in the same direction, the tool reports **High Confidence** — meaning the prediction is not just statistically plausible, it is also consistent with how the real world works.
+
+> This does **not** mean rainfall *causes* temperature to drop in some guaranteed way. It means the tool's answer lines up with a known scientific mechanism for this region and this season — which makes it worth taking seriously.
 
 <p align="center">
   <img src="images/Screenshot-2026-12-02-10.29.57AM.png" alt="Physics Confidence Check — Penman–Monteith Equation" width="100%"/>
