@@ -772,6 +772,39 @@ To improve interpretability, **Forecast Echoes** identify the historical month w
 
 ---
 
+---
+
+### 8c. Physics-Fused Lagged Earth-System Links — What Can Lead What?
+
+<p align="center">
+  <img src="images/Screenshot-2026-12-02-10.29.00AM.png" alt="Lagged Earth-System Links — What-If Scenario Interface" width="900"/>
+</p>
+
+<p align="center">
+  <img src="images/Screenshot-2026-12-02-10.29.57AM.png" alt="Physics Confidence Check — Penman–Monteith Equation" width="900"/>
+</p>
+
+This module asks a different question from point forecasting: *if rainfall increases by one standard deviation today, what happens to land surface temperature two months from now?* It couples two layers to answer this.
+
+**Statistical Layer — Ridge-Regularized VAR(p)**
+A Vector Autoregression model learns the joint dynamics of all five NASA signals simultaneously. The user injects a manual departure into one signal (the "source") and reads off the downstream response in any other signal (the "target") at a chosen lag of 1–6 months. The counterfactual path is compared against a free-running baseline — the gap between the two lines on the chart is the what-if shift.
+
+**Physics Confidence Engine**
+After the model produces a numerical result, a rule library of 10 canonical Earth-science laws (Penman–Monteith, Clausius–Clapeyron, Arrhenius, Darcy's Law, Bowen Ratio, etc.) evaluates whether the direction of the response is consistent with known physical mechanisms for the active signal pair and the current calendar season. It does not adjust the model — it cross-examines it.
+
+<p align="center">
+  <img src="images/laws_diagram.png" alt="Physics Law Library — All 20 Signal Pair Mappings" width="900"/>
+</p>
+
+The 36-rule library covers all 20 directed pairs among the five signals across four seasons (monsoon, pre-monsoon, post-monsoon, winter). For each scenario the engine returns a verdict — **High / Moderate / Low confidence, Inconclusive, or Physics mismatch** — with a plain-language explanation of the governing law and why it applies.
+
+**Granger Causality Screen**
+A conditional Granger F-test runs across all 20 directed pairs at the selected lag depth. Because 20 pairs are tested simultaneously, raw p-values are adjusted with Benjamini–Hochberg FDR (q ≤ 0.10). A passing test means one signal's past adds predictive power for another's future — it does not establish physical causation.
+
+> This framework is an **exploratory hypothesis-generation tool**. Statistical association + physical consistency together make a result worth investigating further; they do not constitute causal proof.
+
+---
+
 ### 8b. Pixel Hotspots — Where Anomalies Cluster
 
 <table>
