@@ -45,6 +45,7 @@
   .wx{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px 10px}.wx div{background:rgba(255,255,255,.06);border-radius:7px;padding:6px;font-size:10px;color:var(--ink-dim)}.wx b{display:block;color:var(--ink);font-size:12px;margin-top:3px}
   .fire-form{display:flex;gap:5px;padding:4px 10px 8px}.fire-form input,.fire-form select{min-width:0;flex:1;padding:6px;font-size:10px}.fire-form button{font-size:10px;padding:5px 8px;min-height:30px}
   .global-feeds{border-top:1px solid var(--line);padding:7px 10px 2px}.global-feeds[hidden]{display:none!important}.feed-toggles{display:flex;gap:5px;flex-wrap:wrap}.feed-toggles label{font-size:10px;color:var(--ink-dim);display:flex;gap:4px;align-items:center}.feed-toggles input{accent-color:#64d7ba}
+  .feed-sort-row{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:9px;color:var(--ink-dim)}.feed-sort-btn{background:transparent;border:1px solid rgba(100,215,186,.25);border-radius:4px;color:var(--ink-dim);font-size:9px;padding:2px 7px;cursor:pointer;transition:all .15s}.feed-sort-btn.active{background:rgba(100,215,186,.18);border-color:#64d7ba;color:#64d7ba}.feed-sort-row[hidden]{display:none!important}
   .hazard-filter{display:flex;align-items:center;gap:7px;padding:6px 0 2px;font-size:10px;color:var(--ink-dim)}.hazard-filter select{flex:1;min-width:0;padding:5px 7px;font-size:10px}
   #globalList{flex:1;min-height:0;max-height:none;overflow:auto;padding:2px 8px 7px}#firesList{overflow:auto;flex:1;min-height:0;padding:4px 8px}.feed-label{font-size:10px;font-weight:600;color:#83dfc0;padding:7px 4px 2px}
   .bar{position:fixed;left:0;transform:none;bottom:12px;width:calc(50% - 24px);box-sizing:border-box;
@@ -201,6 +202,11 @@
   <div id="eventStatus">Choose a hazard category to see events from the last 7 days.</div>
   <div id="globalFeeds" class="global-feeds">
     <div class="feed-toggles"><label><input id="gdacsToggle" type="checkbox" checked>GDACS</label><label><input id="usgsToggle" type="checkbox" checked>USGS</label></div>
+    <div class="feed-sort-row" id="feedSortRow" hidden>
+      Sort by:
+      <button class="feed-sort-btn active" id="sortLatestBtn">Latest</button>
+      <button class="feed-sort-btn" id="sortSevereBtn">Most Severe</button>
+    </div>
     <div class="gdacs-legend" aria-label="GDACS impact alert levels"><span><b class="alert-pill alert-red">RED</b>High impact</span><span><b class="alert-pill alert-orange">ORANGE</b>Significant</span><span><b class="alert-pill alert-green">GREEN</b>Lower alert</span></div>
   <div id="globalStatus" style="padding:4px;color:var(--ink-dim);font-size:9px">Global hazard feeds show events from the past 7 days.</div>
   </div>
@@ -589,13 +595,29 @@
     if(!radarData.lhasa||radarData.lhasa.status==='unavailable'||radarData.lhasa.status==='no_cell_data')loadLhasa(radarLocation.lat,radarLocation.lon,radarLocation.place);
   });
   var hazardOrder=['Earthquakes','Tsunamis','Cyclones & severe storms','Floods','Volcanoes','Wildfires','Droughts','Landslides','Other hazards'];
+  var feedSortMode='latest'; // 'latest' | 'severe'
+  var SORT_CATEGORIES=['Earthquakes','Wildfires'];
+  document.getElementById('sortLatestBtn').addEventListener('click',function(){feedSortMode='latest';document.getElementById('sortLatestBtn').classList.add('active');document.getElementById('sortSevereBtn').classList.remove('active');renderGlobalRows();});
+  document.getElementById('sortSevereBtn').addEventListener('click',function(){feedSortMode='severe';document.getElementById('sortSevereBtn').classList.add('active');document.getElementById('sortLatestBtn').classList.remove('active');renderGlobalRows();});
   function renderGlobalRows(){
     globalList.innerHTML='';var grouped={};globalFeedRows.forEach(function(row){(grouped[row.category]||(grouped[row.category]=[])).push(row);});
     eventCount.textContent=globalFeedRows.filter(function(row){return !selectedCategory||row.category===selectedCategory;}).length+' events · 7 days';
+    // show sort row only for earthquake / wildfire categories
+    var showSort=SORT_CATEGORIES.indexOf(selectedCategory)>=0;
+    document.getElementById('feedSortRow').hidden=!showSort;
     hazardOrder.concat(Object.keys(grouped).filter(function(k){return hazardOrder.indexOf(k)<0;}).sort()).forEach(function(category){if(!grouped[category])return;var section=document.createElement('section');section.className='hazard-group';var heading=document.createElement('div');heading.className='feed-label';heading.textContent=category+' · '+grouped[category].length;section.appendChild(heading);
       if(selectedCategory&&category!==selectedCategory)return;
       var rows=grouped[category];
-      if(category==='Earthquakes'||category==='Tsunamis'){rows=rows.slice().sort(function(a,b){var ma=parseFloat((a.title||'').match(/M\s*([\d.]+)/)?a.title.match(/M\s*([\d.]+)/)[1]:0)||0;var mb=parseFloat((b.title||'').match(/M\s*([\d.]+)/)?b.title.match(/M\s*([\d.]+)/)[1]:0)||0;return mb-ma;});}
+      if(feedSortMode==='severe'){
+        if(category==='Earthquakes'||category==='Tsunamis'){
+          rows=rows.slice().sort(function(a,b){var ma=parseFloat((a.title||'').match(/M\s*([\d.]+)/)?a.title.match(/M\s*([\d.]+)/)[1]:0)||0;var mb=parseFloat((b.title||'').match(/M\s*([\d.]+)/)?b.title.match(/M\s*([\d.]+)/)[1]:0)||0;return mb-ma;});
+        } else if(category==='Wildfires'){
+          rows=rows.slice().sort(function(a,b){var ca=Number(a._clusterCount||0),cb=Number(b._clusterCount||0);if(cb!==ca)return cb-ca;var ha=Number((a.title||'').match(/(\d+)\s*(hotspot|detect)/i)?a.title.match(/(\d+)/)[1]:0)||0;var hb=Number((b.title||'').match(/(\d+)\s*(hotspot|detect)/i)?b.title.match(/(\d+)/)[1]:0)||0;return hb-ha;});
+        }
+      } else {
+        // sort by latest date (default)
+        rows=rows.slice().sort(function(a,b){return new Date(b.meta||0)-new Date(a.meta||0);});
+      }
       rows.forEach(function(row){var b=document.createElement('button');b.type='button';b.className='event-item';var strong=document.createElement('strong');
         var badgeText=row.badgeText||(row.alertLevel?row.alertLevel.toUpperCase():'');
         var badgeClass=row.badgeClass||(row.alertLevel?'alert-pill alert-'+row.alertLevel:'');
@@ -647,6 +669,7 @@
     var grid=document.getElementById('categoryGrid');grid.innerHTML='';
     categoryOptions.forEach(function(item){var b=document.createElement('button');b.type='button';b.className='category-card';b.dataset.category=item.name;b.setAttribute('aria-pressed','false');var title=document.createElement('span');title.textContent=item.icon+'  '+item.name;var desc=document.createElement('small');desc.textContent=region?(item.name==='Wildfires'?'VIIRS fire hotspots + events':item.name==='Landslides'?'NASA LHASA · selected place':'Uttarakhand · recent events'):item.desc;b.appendChild(title);b.appendChild(desc);b.addEventListener('click',function(){
       selectedCategory=item.name;grid.querySelectorAll('.category-card').forEach(function(card){card.setAttribute('aria-pressed',String(card===b));});
+      document.getElementById('feedSortRow').hidden=SORT_CATEGORIES.indexOf(item.name)<0;
       document.getElementById('satelliteCatalog').hidden=item.name!=='Wildfires';
       document.getElementById('volcanoStatus').hidden=item.name!=='Volcanoes';
       document.getElementById('airQualityPanel').hidden=item.name!=='Air pollution';
