@@ -807,6 +807,10 @@ A conditional Granger F-test runs across all 20 directed pairs at the selected l
 
 **Screenshot 1 — The Scenario Interface**
 
+<p align="center">
+  <img src="images/Screenshot-2026-12-02-10.29.00AM.png" alt="Lagged Earth-System Links — What-If Scenario Interface" width="900"/>
+</p>
+
 You're asking: *"Imagine rainfall was one standard deviation above its usual October level. What happens to land surface temperature two months later?"*
 
 - **Look-back depth (3 months)** — the model uses the past 3 months of satellite data as context before predicting.
@@ -817,6 +821,10 @@ You're asking: *"Imagine rainfall was one standard deviation above its usual Oct
 The chart shows two lines diverging after the injection point: the dashed baseline (no change) and the solid teal what-if path. The what-if line dips slightly below baseline — more rain leads to a slightly cooler ground surface (−0.08 SD).
 
 **Screenshot 2 — The Physics Confidence Check**
+
+<p align="center">
+  <img src="images/Screenshot-2026-12-02-10.29.57AM.png" alt="Physics Confidence Check — Penman–Monteith Equation" width="900"/>
+</p>
 
 After the model answers, the Physics Confidence Engine automatically asks: *does this result make sense according to real Earth science?*
 
