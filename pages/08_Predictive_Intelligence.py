@@ -47,6 +47,7 @@ from core.lagged_dynamics import (
     granger_screen,
     prepare_anomaly_matrix,
 )
+from core.physics_checks import evaluate_physics, get_season_context
 from components.theme import (
     inject_theme,
     page_header,
@@ -887,6 +888,103 @@ try:
         )
         st.plotly_chart(response_fig, use_container_width=True, config={"displayModeBar": False})
         st.caption("The what-if lines are model scenarios without their own uncertainty band; use the forecast intervals above to understand uncertainty in the independent forecasts.")
+
+        # ── PHYSICS CONFIDENCE CHECK ──────────────────────────
+        # Compute model shift in SD units for physics comparison
+        baseline_target_z = baseline_path[response_lead - 1, target_index]
+        scenario_target_z = scenario_path[response_lead - 1, target_index]
+        model_shift_z = scenario_target_z - baseline_target_z
+
+        phys = evaluate_physics(
+            source=source_key,
+            target=target_key,
+            source_month=source_date.month,
+            scenario_z=float(scenario_z),
+            model_shift_z=float(model_shift_z),
+        )
+        season_ctx = get_season_context(source_date.month)
+
+        st.markdown("#### 🧪 Physics Confidence Check")
+        st.caption(
+            "This check compares the model's output direction with known Earth-science "
+            "rules for this signal pair and season. Alignment means the model agrees with "
+            "physics — not that causation is proven."
+        )
+
+        # Season context banner
+        st.markdown(
+            f"<div style='background:rgba(15,26,46,0.6);border-left:4px solid {season_ctx['color']};"
+            f"border-radius:6px;padding:12px 16px;margin-bottom:12px;'>"
+            f"<span style='font-size:1.1rem'>{season_ctx['emoji']}</span> "
+            f"<strong style='color:{season_ctx['color']}'>{season_ctx['label']}</strong>"
+            f"<div style='font-size:0.78rem;color:#AAB8CC;margin-top:5px'>{season_ctx['summary']}</div>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+
+        phys_cols = st.columns([1, 1.6])
+        with phys_cols[0]:
+            # Confidence verdict card
+            st.markdown(
+                f"<div style='background:rgba(15,26,46,0.7);border:1.5px solid {phys.confidence_color};"
+                f"border-radius:10px;padding:18px 16px;text-align:center;'>"
+                f"<div style='font-size:0.72rem;color:#6B7B91;letter-spacing:.06em;margin-bottom:6px'>PHYSICS VERDICT</div>"
+                f"<div style='font-size:1.15rem;font-weight:800;color:{phys.confidence_color}'>{phys.confidence_label}</div>"
+                f"{'<div style=\"font-size:0.78rem;color:#AAB8CC;margin-top:10px\">Law: <strong>' + phys.primary_law + '</strong></div>' if phys.primary_law else ''}"
+                f"<div style='font-size:0.75rem;color:#6B7B91;margin-top:8px'>"
+                f"Physics strength this season: <strong style='color:#F1F5FC'>{phys.combined_weight:.0%}</strong>"
+                f"</div></div>",
+                unsafe_allow_html=True,
+            )
+            st.markdown("<br>", unsafe_allow_html=True)
+            # Direction comparison
+            phys_dir_text = "↑ should rise" if phys.expected_direction == 1 else ("↓ should fall" if phys.expected_direction == -1 else "→ no expectation")
+            model_dir_text = "↑ rose" if model_shift_z > 0.005 else ("↓ fell" if model_shift_z < -0.005 else "→ near zero")
+            st.markdown(
+                f"<div style='font-size:0.8rem;color:#AAB8CC;line-height:1.9'>"
+                f"Physics expects target: <strong style='color:#F1F5FC'>{phys_dir_text}</strong><br>"
+                f"Model output: <strong style='color:#F1F5FC'>{model_dir_text}</strong> "
+                f"({model_shift_z:+.3f} SD)<br>"
+                f"Season: <strong style='color:#F1F5FC'>{season_ctx['label']}</strong>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+
+        with phys_cols[1]:
+            if phys.primary_explanation:
+                st.markdown(
+                    f"<div style='background:rgba(15,26,46,0.5);border-radius:8px;padding:14px 16px;'>"
+                    f"<div style='font-size:0.72rem;color:#6B7B91;letter-spacing:.05em;margin-bottom:6px'>WHY PHYSICS EXPECTS THIS</div>"
+                    f"<div style='font-size:0.82rem;color:#D3DCE8'>{phys.primary_explanation}</div>"
+                    f"{'<div style=\"margin-top:10px;padding-top:10px;border-top:1px solid rgba(107,123,145,0.3);font-size:0.78rem;color:#AAB8CC\"><strong>This season:</strong> ' + phys.primary_season_note + '</div>' if phys.primary_season_note else ''}"
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+            if phys.caveat:
+                st.markdown(
+                    f"<div style='margin-top:10px;background:rgba(15,26,46,0.4);border-left:3px solid "
+                    f"{'#EF6461' if phys.alignment == 'misaligned' else '#6B7B91'};"
+                    f"border-radius:4px;padding:10px 14px;font-size:0.75rem;color:#AAB8CC'>"
+                    f"{phys.caveat}</div>",
+                    unsafe_allow_html=True,
+                )
+
+        # All rules table (if multiple rules matched)
+        if len(phys.all_rule_summaries) > 1:
+            with st.expander("See all matching physics rules for this pair", expanded=False):
+                for rule_s in phys.all_rule_summaries:
+                    align_icon = "✅" if rule_s["alignment"] == "aligned" else ("❌" if rule_s["alignment"] == "misaligned" else "🔵")
+                    st.markdown(
+                        f"**{align_icon} {rule_s['law']}** — weight {rule_s['weight']:.0%}<br>"
+                        f"<span style='font-size:0.78rem;color:#AAB8CC'>{rule_s['explanation']}</span>"
+                        + (f"<br><span style='font-size:0.75rem;color:#6B7B91'><em>This season:</em> {rule_s['season_note']}</span>" if rule_s['season_note'] else ""),
+                        unsafe_allow_html=True,
+                    )
+                    st.markdown("---")
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        # ── END PHYSICS CHECK ─────────────────────────────────
+
         source_link = granger_links.loc[
             (granger_links["source"] == source_key) & (granger_links["target"] == target_key)
         ]

@@ -80,7 +80,239 @@
   function varForecastVAR(lags,steps,intervention=null){const dyn=DATA.dynamics,model=dyn.models[String(lags)],keys=dyn.keys,n=keys.length,coef=model.coefficients,path=dyn.zHistory.slice(-lags).map(r=>r.slice()),out=[];for(let t=0;t<steps;t++){const feat=[1,...Array.from({length:lags},(_,j)=>path[path.length-1-j]).flat()];const row=keys.map((_,k)=>feat.reduce((s,v,i)=>s+v*coef[i][k],0));if(intervention&&t===0)row[intervention.index]=intervention.z;out.push(row);path.push(row);}return out;}
   function renderLagControls(){const dyn=DATA.dynamics;fillSelect($('predict-source'),dyn.keys,k=>META[k].label);fillSelect($('predict-hotspot-variable'),Object.keys(META),k=>META[k].label);fillSelect($('predict-variable'),Object.keys(META),k=>META[k].label);$('predict-variable').value='LST';$('predict-source').value=dyn.keys.includes('GPM')?'GPM':dyn.keys[0];fillTargets();const evts=DISTRICT_DATA.events||[];const months=[...new Set(evts.map(x=>String(x.month).slice(0,7)))].sort();fillSelect($('predict-hotspot-month'),months.reverse(),monthLabel);const dateLabels=Array.from({length:6},(_,i)=>DATA.forecastRuns['6'].LST.forecastDates[i]);fillSelect($('predict-district-month'),dateLabels,monthLabel);}
   function fillTargets(){const source=$('predict-source').value;fillSelect($('predict-target'),DATA.dynamics.keys.filter(k=>k!==source),k=>META[k].label);}
-  function renderLag(runs,h){const dyn=DATA.dynamics,lag=Number($('predict-lag').value),source=$('predict-source').value,target=$('predict-target').value,shock=Number($('predict-shock').value),lead=Math.min(h,Number($('predict-lead').value)||Math.min(2,h)),keys=dyn.keys,si=keys.indexOf(source),ti=keys.indexOf(target),base=varForecastVAR(lag,h),scenario=varForecastVAR(lag,h,{index:si,z:shock}),dates=runs.find(x=>x[0]===target)[1].forecastDates.slice(0,h),meanFor=(key,date)=>Number(dyn.seasonalMeans[Number(date.slice(5,7))]?.[key]||0),scale=k=>Number(dyn.scales[k]||1),baseVals=[],scenVals=[];for(let i=0;i<h;i++){baseVals.push(meanFor(target,dates[i])+base[i][ti]*scale(target));scenVals.push(meanFor(target,dates[i])+scenario[i][ti]*scale(target));}const shift=scenVals[lead-1]-baseVals[lead-1],sourceDate=dates[0],sourceVal=meanFor(source,sourceDate)+shock*scale(source);$('predict-shock-value').textContent=`${shock>=0?'+':''}${shock.toFixed(2)} SD`;$('predict-scenario-metrics').innerHTML=`<div class="pred-metric"><small>Scenario set for ${monthLabel(sourceDate)}</small><strong>${sourceVal.toFixed(3)} ${esc(META[source].unit)}</strong><small><span class="${shock>0?'pred-delta-up':shock<0?'pred-delta-down':'pred-delta-neutral'}">${shock>0?'↑':shock<0?'↓':'→'} ${shock>0?'+':''}${shock.toFixed(2)} SD vs usual seasonal level</span></small></div><div class="pred-metric"><small>${esc(META[target].label)} · ${monthLabel(dates[lead-1])}</small><strong>${scenVals[lead-1].toFixed(4)} ${esc(META[target].unit)}</strong><small><span class="${shift>0?'pred-delta-up':shift<0?'pred-delta-down':'pred-delta-neutral'}">${shift>0?'↑':shift<0?'↓':'→'} ${shift>0?'+':''}${shift.toFixed(4)} vs VAR baseline</span></small></div><div class="pred-metric"><small>Monthly signals available</small><strong>${keys.length}</strong><small>${dyn.zHistory.length} complete months · ${lag}-month lag model</small></div>`;const hist=META[target],histDates=hist.dates.slice(-24),histVals=hist.values.slice(-24),allDates=[...histDates,...dates],historySeries=[...histVals,...Array(h).fill(null)],baseline=[...Array(histVals.length-1).fill(null),histVals.at(-1),...baseVals],whatif=[...Array(histVals.length-1).fill(null),histVals.at(-1),...scenVals];drawLineChart('predict-scenario-chart',{dates:allDates,series:[{values:historySeries,color:'#8297b3',width:1.7},{values:baseline,color:'#b3bec6',dash:true,width:2,markers:true},{values:whatif,color:'#79aaa4',width:2.7,markers:true}],ylabel:`${hist.label} (${hist.unit})`});const size=Math.abs(shift),qual=size<scale(target)*.15?'small in this model':size<scale(target)*.5?'modest in this model':'clear in this model';$('predict-scenario-interpretation').innerHTML=`<p><b>Scenario reading:</b> Setting ${esc(META[source].label.toLowerCase())} ${shock>=0?'above':'below'} its usual ${monthLabel(sourceDate)} level gives a ${qual} ${esc(META[target].label.toLowerCase())} difference of ${shift>=0?'+':''}${shift.toFixed(4)} ${esc(META[target].unit)} at month ${lead}. This is a modelled what-if response; the VAR did not test or prove the physical mechanism.</p>`;renderGranger(lag);scheduleAiExplanation();}
+  function renderLag(runs,h){const dyn=DATA.dynamics,lag=Number($('predict-lag').value),source=$('predict-source').value,target=$('predict-target').value,shock=Number($('predict-shock').value),lead=Math.min(h,Number($('predict-lead').value)||Math.min(2,h)),keys=dyn.keys,si=keys.indexOf(source),ti=keys.indexOf(target),base=varForecastVAR(lag,h),scenario=varForecastVAR(lag,h,{index:si,z:shock}),dates=runs.find(x=>x[0]===target)[1].forecastDates.slice(0,h),meanFor=(key,date)=>Number(dyn.seasonalMeans[Number(date.slice(5,7))]?.[key]||0),scale=k=>Number(dyn.scales[k]||1),baseVals=[],scenVals=[];for(let i=0;i<h;i++){baseVals.push(meanFor(target,dates[i])+base[i][ti]*scale(target));scenVals.push(meanFor(target,dates[i])+scenario[i][ti]*scale(target));}const shift=scenVals[lead-1]-baseVals[lead-1],sourceDate=dates[0],sourceVal=meanFor(source,sourceDate)+shock*scale(source);$('predict-shock-value').textContent=`${shock>=0?'+':''}${shock.toFixed(2)} SD`;$('predict-scenario-metrics').innerHTML=`<div class="pred-metric"><small>Scenario set for ${monthLabel(sourceDate)}</small><strong>${sourceVal.toFixed(3)} ${esc(META[source].unit)}</strong><small><span class="${shock>0?'pred-delta-up':shock<0?'pred-delta-down':'pred-delta-neutral'}">${shock>0?'↑':shock<0?'↓':'→'} ${shock>0?'+':''}${shock.toFixed(2)} SD vs usual seasonal level</span></small></div><div class="pred-metric"><small>${esc(META[target].label)} · ${monthLabel(dates[lead-1])}</small><strong>${scenVals[lead-1].toFixed(4)} ${esc(META[target].unit)}</strong><small><span class="${shift>0?'pred-delta-up':shift<0?'pred-delta-down':'pred-delta-neutral'}">${shift>0?'↑':shift<0?'↓':'→'} ${shift>0?'+':''}${shift.toFixed(4)} vs VAR baseline</span></small></div><div class="pred-metric"><small>Monthly signals available</small><strong>${keys.length}</strong><small>${dyn.zHistory.length} complete months · ${lag}-month lag model</small></div>`;const hist=META[target],histDates=hist.dates.slice(-24),histVals=hist.values.slice(-24),allDates=[...histDates,...dates],historySeries=[...histVals,...Array(h).fill(null)],baseline=[...Array(histVals.length-1).fill(null),histVals.at(-1),...baseVals],whatif=[...Array(histVals.length-1).fill(null),histVals.at(-1),...scenVals];drawLineChart('predict-scenario-chart',{dates:allDates,series:[{values:historySeries,color:'#8297b3',width:1.7},{values:baseline,color:'#b3bec6',dash:true,width:2,markers:true},{values:whatif,color:'#79aaa4',width:2.7,markers:true}],ylabel:`${hist.label} (${hist.unit})`});const size=Math.abs(shift),qual=size<scale(target)*.15?'small in this model':size<scale(target)*.5?'modest in this model':'clear in this model';$('predict-scenario-interpretation').innerHTML=`<p><b>Scenario reading:</b> Setting ${esc(META[source].label.toLowerCase())} ${shock>=0?'above':'below'} its usual ${monthLabel(sourceDate)} level gives a ${qual} ${esc(META[target].label.toLowerCase())} difference of ${shift>=0?'+':''}${shift.toFixed(4)} ${esc(META[target].unit)} at month ${lead}. This is a modelled what-if response; the VAR did not test or prove the physical mechanism.</p>${renderPhysicsCheck(source,target,Number(sourceDate.slice(5,7)),shock,scenario[lead-1][ti]-base[lead-1][ti])}`;renderGranger(lag);scheduleAiExplanation();}
+
+  /* ══════════════════════════════════════════════════════════
+     PHYSICS CONFIDENCE CHECK
+     Compares model output direction with known Earth-science
+     rules for this signal pair and calendar season.
+  ══════════════════════════════════════════════════════════ */
+  const PHYS_RULES=[
+    // ── GPM → NDVI ──────────────────────────────────────────
+    {src:'GPM',tgt:'NDVI',seasons:['monsoon','pre_monsoon'],dir:+1,w:.85,
+     law:"Liebig's Law of the Minimum",
+     why:"Liebig's Law: plant growth is controlled by the scarcest essential resource. In dry seasons, water is that limiting resource. More rainfall removes the bottleneck for photosynthesis and leaf expansion → higher NDVI.",
+     notes:{monsoon:'Strongest season. Plants are actively growing; even modest extra rain immediately boosts greenness.',pre_monsoon:'Moderate link. Soils are very dry; extra rain provides relief, but high temperatures increase evaporation competing with plant uptake.'}},
+    {src:'GPM',tgt:'NDVI',seasons:['post_monsoon','winter'],dir:+1,w:.25,
+     law:"Liebig's Law of the Minimum (temperature-limited regime)",
+     why:"In cold seasons, temperature — not water — becomes the limiting resource per Liebig's Law. Plants are entering dormancy; extra rainfall cannot boost greenness when cold temperatures suppress photosynthesis.",
+     notes:{post_monsoon:'Weak link. Soils already have residual monsoon moisture; temperature drop is now the main control on greenness.',winter:'Very weak link. Most vegetation is dormant. Rain cannot trigger greenness when temperatures are near freezing.'}},
+    // ── GPM → LST ───────────────────────────────────────────
+    {src:'GPM',tgt:'LST',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.75,
+     law:'Penman–Monteith Equation',
+     why:'The Penman–Monteith Equation governs evapotranspiration from wet surfaces. Rain increases soil moisture, which drives latent heat flux. Energy that would otherwise heat the surface is consumed by evaporation — more rain → higher ET → cooler land surface.',
+     notes:{monsoon:'Strong. Monsoon rains keep LST consistently suppressed; evaporative cooling is robust and fast.',pre_monsoon:'Moderate. Dry soils produce strong cooling from first rains, but effect is short-lived.',post_monsoon:'Moderate. Soils still moist from monsoon; additional rain reinforces cooling.'}},
+    {src:'GPM',tgt:'LST',seasons:['winter'],dir:-1,w:.35,
+     law:'Stefan–Boltzmann Law (snow-albedo feedback)',
+     why:'The Stefan–Boltzmann Law relates radiative flux to surface temperature. Winter precipitation falls as snow at higher elevations, raising albedo and reflecting more shortwave radiation. Reduced net radiation → lower equilibrium surface temperature.',
+     notes:{winter:'Weak at regional scale. Snow-albedo cooling is strong locally but diluted in a district-wide average including low-elevation valleys.'}},
+    // ── GPM → SMAP_AM ───────────────────────────────────────
+    {src:'GPM',tgt:'SMAP_AM',seasons:['monsoon','pre_monsoon','post_monsoon','winter'],dir:+1,w:.90,
+     law:"Darcy's Law",
+     why:"Darcy's Law: q = −K·(dh/dz). Precipitation infiltrates the soil column driven by gravity and capillary suction, increasing volumetric soil water content measured by SMAP at dawn. More rain → more infiltration flux → higher morning soil moisture.",
+     notes:{monsoon:'Very strong. Saturated monsoon soils respond rapidly; rainfall–soil-moisture coupling is near-instantaneous at monthly scale.',pre_monsoon:'Strong. Very dry soils have high matric suction, maximising infiltration rate when rain arrives.',post_monsoon:'Moderate. Soils retain residual moisture; additional rain adds incrementally but drainage also increases.',winter:'Moderate. Frozen ground at high elevations can limit infiltration efficiency.'}},
+    // ── GPM → SMAP_PM ───────────────────────────────────────
+    {src:'GPM',tgt:'SMAP_PM',seasons:['monsoon','pre_monsoon','post_monsoon','winter'],dir:+1,w:.85,
+     law:"Darcy's Law (afternoon drainage)",
+     why:"Darcy's Law governs both infiltration and soil water redistribution. SMAP_PM captures afternoon soil moisture after daytime ET has drawn down the surface layer. More rainfall still results in higher afternoon soil moisture, though slightly less than dawn due to daytime ET losses.",
+     notes:{monsoon:'Very strong. Even after peak daytime ET, monsoon soils remain significantly wetter on high-rainfall days.',pre_monsoon:'Strong. High daytime temperatures and ET reduce afternoon moisture more aggressively, but the net rainfall signal remains positive.',post_monsoon:'Moderate. Cooler afternoons reduce ET losses, so SMAP_PM tracks SMAP_AM more closely.',winter:'Moderate. Minimal ET in winter means afternoon soil moisture closely follows rainfall input.'}},
+    // ── LST → NDVI ──────────────────────────────────────────
+    {src:'LST',tgt:'NDVI',seasons:['pre_monsoon'],dir:-1,w:.80,
+     law:'Arrhenius Law (enzyme denaturation / heat stress)',
+     why:'Arrhenius Law: reaction rates change exponentially with temperature. Above ~38°C, photosynthetic enzymes (Rubisco) denature and their activity collapses. High LST also maximises vapour-pressure deficit, forcing stomatal closure. Both mechanisms reduce photosynthesis → NDVI drops.',
+     notes:{pre_monsoon:'Strongest season. Pre-monsoon temperatures can reach 40°C+ in valleys; heat stress is the primary driver of vegetation browning before rains arrive.'}},
+    {src:'LST',tgt:'NDVI',seasons:['monsoon'],dir:+1,w:.50,
+     law:'Arrhenius Law (photosynthesis optimum)',
+     why:'Per Arrhenius kinetics, photosynthesis accelerates with warming up to an optimum (~28–32°C). During monsoon, abundant water relieves drought stress, so moderate warmth drives reaction-rate increase rather than heat damage. Warmer monsoon months can slightly boost NDVI.',
+     notes:{monsoon:'Mixed. If temperatures exceed ~32°C even in monsoon, the Arrhenius curve reverses and heat stress returns. Direction depends on whether warmth is moderate or extreme.'}},
+    {src:'LST',tgt:'NDVI',seasons:['post_monsoon','winter'],dir:-1,w:.65,
+     law:'Arrhenius Law (chilling / frost threshold)',
+     why:'At the cold end of the Arrhenius curve, photosynthetic reaction rates drop sharply near freezing. Cold snaps (very low LST) cause frost damage and accelerate leaf senescence, lowering NDVI. Colder → faster senescence.',
+     notes:{post_monsoon:'Moderate. Unusually warm post-monsoon slightly slows senescence (NDVI stays higher briefly).',winter:'Moderate. Hard frost events cause visible foliage damage at lower elevations.'}},
+    // ── LST → GPM ───────────────────────────────────────────
+    {src:'LST',tgt:'GPM',seasons:['monsoon','pre_monsoon'],dir:+1,w:.55,
+     law:'Clausius–Clapeyron Relation',
+     why:'Clausius–Clapeyron: saturation vapour pressure increases ~7% per °C of warming. Hot land surfaces enhance low-level moisture convergence and CAPE, intensifying local thunderstorms and orographic rainfall. Higher LST → more atmospheric moisture capacity → more convective precipitation.',
+     notes:{monsoon:'Moderate. The large-scale monsoon circulation is the dominant driver; local heating modulates it.',pre_monsoon:'Moderate. Pre-monsoon thunderstorms are strongly tied to daytime surface heating — when the LST→rain link is most direct.'}},
+    {src:'LST',tgt:'GPM',seasons:['post_monsoon','winter'],dir:-1,w:.30,
+     law:'Clausius–Clapeyron Relation (western disturbance regime)',
+     why:'Post-monsoon and winter precipitation comes mainly from western disturbances — synoptic-scale baroclinic systems driven by jet-stream dynamics, not local surface heating. The Clausius–Clapeyron moisture-increase mechanism is dominated by large-scale dynamics; local LST has little predictive power.',
+     notes:{winter:'Weak / unreliable. Western disturbances are driven by jet-stream dynamics, not local land temperature.'}},
+    // ── LST → SMAP_AM ───────────────────────────────────────
+    {src:'LST',tgt:'SMAP_AM',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.70,
+     law:'Stefan–Boltzmann Law (radiative drying)',
+     why:'Stefan–Boltzmann Law: emitted radiation ∝ T⁴. High LST drives intense longwave emission and sensible heat flux, maximising evaporative demand. This depletes soil water from the top layer, reducing dawn SMAP_AM soil moisture readings.',
+     notes:{monsoon:'Moderate. Unusually high LST accelerates ET and depletes surface soil moisture between rain events.',pre_monsoon:'Strong. Peak LST drives maximum evaporative demand; soil dries rapidly without rain replenishment.',post_monsoon:'Moderate. Falling temperatures reduce radiative drying, but warm anomalies still accelerate ET and soil moisture loss.'}},
+    {src:'LST',tgt:'SMAP_AM',seasons:['winter'],dir:-1,w:.40,
+     law:'Stefan–Boltzmann Law (freeze–thaw cycle)',
+     why:'In winter, the Stefan–Boltzmann radiative balance governs freeze–thaw dynamics. Very low LST freezes soil water, which SMAP interprets as low liquid-water content. Anomalously cold LST therefore corresponds to lower SMAP_AM readings.',
+     notes:{winter:'Moderate link at high elevations. At lower elevations where freezing is uncommon, the radiative drying mechanism still applies but is weaker.'}},
+    // ── LST → SMAP_PM ───────────────────────────────────────
+    {src:'LST',tgt:'SMAP_PM',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.75,
+     law:'Stefan–Boltzmann Law (peak daytime ET)',
+     why:'High LST maximises radiative energy available for ET per Stefan–Boltzmann Law. SMAP_PM measures afternoon soil moisture after a full day of solar-driven ET has acted on the surface layer. Higher LST → more energy for daytime ET → lower afternoon soil moisture.',
+     notes:{monsoon:'Moderate. High humidity during monsoon partially limits vapour-pressure deficit driving ET.',pre_monsoon:'Strong. Low humidity and peak LST combine for maximum daytime ET and strongest afternoon soil drying.',post_monsoon:'Moderate. Cooler afternoons and lower sun angle reduce the LST→ET→SMAP_PM drying signal.'}},
+    {src:'LST',tgt:'SMAP_PM',seasons:['winter'],dir:-1,w:.40,
+     law:'Stefan–Boltzmann Law (freeze–thaw, afternoon)',
+     why:'In winter, low LST causes soil freezing, reducing liquid water content that SMAP_PM detects in the afternoon. The Stefan–Boltzmann energy balance determines whether the surface remains frozen through the afternoon or thaws partially under solar heating.',
+     notes:{winter:'Moderate. Partial afternoon thaw at mid-elevations means SMAP_PM can be slightly higher than SMAP_AM when LST rises above freezing by afternoon.'}},
+    // ── NDVI → LST ──────────────────────────────────────────
+    {src:'NDVI',tgt:'LST',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.70,
+     law:'Bowen Ratio Law',
+     why:'Bowen Ratio β = H/LE partitions available energy between sensible (H) and latent heat (LE) fluxes. Dense vegetation shifts β toward latent heat (transpiration), consuming energy that would otherwise heat the surface. Higher NDVI → lower Bowen Ratio → more energy into ET → lower LST.',
+     notes:{monsoon:'Strong. Lush monsoon vegetation transpires maximally, providing peak latent cooling.',pre_monsoon:'Moderate. Even sparse vegetation shifts the Bowen Ratio toward latent heat compared to bare soil.',post_monsoon:'Moderate. Senescent vegetation has higher Bowen Ratio; cooling effect diminishes as leaf area decreases.'}},
+    // ── NDVI → GPM ──────────────────────────────────────────
+    {src:'NDVI',tgt:'GPM',seasons:['monsoon','pre_monsoon'],dir:+1,w:.55,
+     law:"Dalton's Law of Evaporation",
+     why:"Dalton's Law: evaporation rate is proportional to vapour-pressure deficit between surface and overlying air. Dense vegetation (high NDVI) transpires heavily, adding water vapour to the boundary layer, reducing vapour-pressure deficit. This increases boundary-layer humidity, enhancing convective triggering and local recycled rainfall.",
+     notes:{monsoon:'Moderate. High vegetation transpiration contributes to moisture recycling and sustains local convective rainfall.',pre_monsoon:'Moderate. Sparse vegetation provides limited moisture recycling, but the signal is still detectable at monthly scale.'}},
+    {src:'NDVI',tgt:'GPM',seasons:['post_monsoon','winter'],dir:+1,w:.20,
+     law:"Dalton's Law of Evaporation (dormant season)",
+     why:"In dormant seasons, vegetation transpiration drops sharply as stomata close. Per Dalton's Law, reduced vapour flux from plants limits boundary-layer moisture recycling. The NDVI→rainfall feedback becomes very weak.",
+     notes:{post_monsoon:'Weak. Senescent vegetation provides minimal moisture recycling; large-scale circulation dominates rainfall.',winter:'Very weak. Dormant vegetation transpires negligibly; western disturbances control winter precipitation independently.'}},
+    // ── NDVI → SMAP_AM ──────────────────────────────────────
+    {src:'NDVI',tgt:'SMAP_AM',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.65,
+     law:"Richards' Equation (root water uptake)",
+     why:"Richards' Equation governs unsaturated flow in soil, including root water uptake as a sink term. Dense vegetation (high NDVI) has extensive root systems that extract soil moisture throughout the profile. Higher NDVI → greater root uptake sink → lower dawn soil moisture (SMAP_AM).",
+     notes:{monsoon:'Moderate. High rainfall largely offsets root uptake; net effect depends on rainfall minus transpiration.',pre_monsoon:'Moderate. Even sparse vegetation can deplete limited soil moisture reserves through root uptake.',post_monsoon:'Moderate. Senescent roots reduce uptake, weakening this link as vegetation enters dormancy.'}},
+    {src:'NDVI',tgt:'SMAP_AM',seasons:['winter'],dir:-1,w:.25,
+     law:"Richards' Equation (dormant root uptake)",
+     why:"In winter, root water uptake drops sharply as vegetation enters dormancy. Richards' Equation sink term approaches zero, meaning NDVI has minimal influence on soil moisture.",
+     notes:{winter:"Very weak. Dormant roots extract negligible soil moisture; soil moisture controlled primarily by freeze–thaw and precipitation."}},
+    // ── NDVI → SMAP_PM ──────────────────────────────────────
+    {src:'NDVI',tgt:'SMAP_PM',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.60,
+     law:"Richards' Equation (daytime transpiration)",
+     why:"Richards' Equation with a daytime transpiration sink predicts that dense vegetation depletes surface soil moisture more strongly during the day. SMAP_PM captures afternoon soil moisture after a full day of stomatal transpiration has acted on the root zone. Higher NDVI → more daytime transpiration → lower SMAP_PM.",
+     notes:{monsoon:'Moderate. High rainfall input partially offsets transpiration depletion.',pre_monsoon:'Moderate. High solar radiation drives maximum stomatal transpiration, depleting afternoon soil moisture.',post_monsoon:'Moderate. Senescent stomata reduce daytime transpiration, weakening this link.'}},
+    {src:'NDVI',tgt:'SMAP_PM',seasons:['winter'],dir:-1,w:.20,
+     law:"Richards' Equation (dormant daytime)",
+     why:"In winter dormancy, stomatal transpiration is negligible. The Richards' Equation daytime sink term is near zero, so NDVI has very little influence on afternoon soil moisture.",
+     notes:{winter:"Very weak. Dormant vegetation transpires negligibly; SMAP_PM controlled by freeze–thaw and precipitation input."}},
+    // ── SMAP_AM → LST ───────────────────────────────────────
+    {src:'SMAP_AM',tgt:'LST',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.75,
+     law:'Penman–Monteith Equation (soil evaporation)',
+     why:'Penman–Monteith governs ET as a function of available energy, vapour-pressure deficit, and surface resistance. High morning soil moisture (SMAP_AM) reduces surface resistance, allowing maximum latent heat flux during the day. This consumes energy that would otherwise raise LST — wetter soil → more evaporation → cooler surface.',
+     notes:{monsoon:'Strong. Wet monsoon soils sustain high daily evaporation, keeping LST significantly lower than in dry years.',pre_monsoon:'Strong. Even a modest increase in soil moisture from early rains strongly amplifies daytime evaporation and surface cooling.',post_monsoon:'Moderate. Residual soil moisture continues to drive evaporation but with diminishing returns as the soil dries.'}},
+    {src:'SMAP_AM',tgt:'LST',seasons:['winter'],dir:-1,w:.35,
+     law:'Penman–Monteith Equation (frozen soil regime)',
+     why:'In winter, Penman–Monteith evaporation is suppressed because frozen soil water cannot evaporate. However, high liquid soil moisture in unfrozen areas still drives some latent cooling. The overall link is weak because low temperatures and solar radiation limit total ET.',
+     notes:{winter:'Weak. Limited solar energy and cold air temperatures suppress total ET regardless of soil moisture availability.'}},
+    // ── SMAP_AM → NDVI ──────────────────────────────────────
+    {src:'SMAP_AM',tgt:'NDVI',seasons:['monsoon','pre_monsoon'],dir:+1,w:.80,
+     law:"Fick's Law of Diffusion (CO₂ assimilation)",
+     why:"Fick's Law describes diffusion of CO₂ into leaves through stomata. Adequate soil moisture (high SMAP_AM) keeps stomata open, maximising CO₂ diffusion flux into mesophyll cells. More CO₂ assimilation drives greater photosynthesis and biomass production → higher NDVI.",
+     notes:{monsoon:'Strong. Well-watered soils allow maximum stomatal aperture and CO₂ uptake.',pre_monsoon:'Strong. Dry soils force stomatal closure; even a modest increase in SMAP_AM significantly opens stomata and boosts photosynthesis.'}},
+    {src:'SMAP_AM',tgt:'NDVI',seasons:['post_monsoon','winter'],dir:+1,w:.30,
+     law:"Fick's Law of Diffusion (temperature-limited stomata)",
+     why:"In cold seasons, low temperatures reduce CO₂ diffusion rate per Fick's Law and slow enzymatic carboxylation. Even with adequate soil moisture, cold limits stomatal conductance and CO₂ assimilation, making the SMAP_AM→NDVI link weak.",
+     notes:{post_monsoon:'Weak. Temperature is the dominant control; soil moisture adds little to greenness when vegetation is senescing.',winter:"Very weak. Dormant vegetation cannot respond to soil moisture signals; CO₂ diffusion is thermally suppressed."}},
+    // ── SMAP_AM → GPM ───────────────────────────────────────
+    {src:'SMAP_AM',tgt:'GPM',seasons:['monsoon','pre_monsoon'],dir:+1,w:.60,
+     law:'Budyko Framework (moisture recycling)',
+     why:'The Budyko Framework partitions precipitation into ET and runoff based on the dryness ratio. High soil moisture (SMAP_AM) increases the ET fraction, returning water vapour to the atmosphere. Local moisture recycling increases boundary-layer humidity and enhances convective precipitation — wet soil → more ET → more recycled rain.',
+     notes:{monsoon:'Moderate. High soil moisture sustains strong ET and moisture recycling, contributing to persistence of monsoon rainfall.',pre_monsoon:'Moderate. Even modest soil moisture from early rains can trigger positive feedback through boundary-layer moistening.'}},
+    {src:'SMAP_AM',tgt:'GPM',seasons:['post_monsoon','winter'],dir:+1,w:.25,
+     law:'Budyko Framework (dormant season recycling)',
+     why:'In post-monsoon and winter, the Budyko ET fraction falls sharply as temperatures drop and vegetation senesces. Moisture recycling from soil to atmosphere is minimal; large-scale circulation patterns dominate precipitation.',
+     notes:{post_monsoon:'Weak. Reduced ET limits moisture recycling; synoptic circulation increasingly dominates rainfall.',winter:'Very weak. Western disturbances control winter precipitation; local soil moisture recycling is negligible.'}},
+    // ── SMAP_AM → SMAP_PM ───────────────────────────────────
+    {src:'SMAP_AM',tgt:'SMAP_PM',seasons:['monsoon','pre_monsoon','post_monsoon','winter'],dir:+1,w:.80,
+     law:"Darcy's Law (diurnal drainage)",
+     why:"Darcy's Law governs soil water redistribution throughout the day. Morning soil moisture (SMAP_AM) sets the initial condition; afternoon moisture (SMAP_PM) reflects that initial state minus daytime ET losses. Higher SMAP_AM almost always leads to higher SMAP_PM at monthly aggregation.",
+     notes:{monsoon:'Strong. High morning moisture persists through afternoon despite active ET; the AM–PM correlation is very robust.',pre_monsoon:'Moderate. High daytime ET can deplete morning moisture significantly, reducing but not eliminating the AM→PM relationship.',post_monsoon:'Strong. Lower ET means afternoon moisture tracks morning moisture very closely.',winter:'Strong. Near-zero ET in cold conditions means SMAP_PM ≈ SMAP_AM.'}},
+    // ── SMAP_PM → LST ───────────────────────────────────────
+    {src:'SMAP_PM',tgt:'LST',seasons:['monsoon','pre_monsoon','post_monsoon'],dir:-1,w:.70,
+     law:'Penman–Monteith Equation (nocturnal soil heat flux)',
+     why:'High afternoon soil moisture (SMAP_PM) stores latent energy and increases soil thermal conductivity, moderating nocturnal cooling and next-day surface heating. Per Penman–Monteith, wet soils sustain overnight evaporation that suppresses minimum LST and prevents the surface from overheating the following day.',
+     notes:{monsoon:'Moderate. Wet soils throughout monsoon keep the daily LST range narrow; both max and min temperatures are moderated.',pre_monsoon:'Strong. Wet soil after rain events dramatically reduces next-day maximum LST through overnight evaporative cooling.',post_monsoon:'Moderate. Residual afternoon moisture continues to moderate LST but with diminishing strength as soils dry.'}},
+    {src:'SMAP_PM',tgt:'LST',seasons:['winter'],dir:-1,w:.30,
+     law:'Penman–Monteith Equation (winter suppression)',
+     why:'In winter, low solar radiation and cold air temperatures strongly suppress the Penman–Monteith ET rate regardless of soil moisture. The SMAP_PM→LST cooling link is therefore weak; temperature is primarily controlled by large-scale radiation balance.',
+     notes:{winter:'Weak. Limited energy input in winter means soil moisture has little leverage over LST.'}},
+    // ── SMAP_PM → NDVI ──────────────────────────────────────
+    {src:'SMAP_PM',tgt:'NDVI',seasons:['monsoon','pre_monsoon'],dir:+1,w:.75,
+     law:"Fick's Law of Diffusion (overnight recharge)",
+     why:"High afternoon soil moisture (SMAP_PM) recharges the root zone overnight via Darcy capillary flow, ensuring plants start the next morning with adequate water. Well-hydrated plants open stomata fully, maximising CO₂ diffusion per Fick's Law and sustaining photosynthesis → higher NDVI.",
+     notes:{monsoon:'Strong. Overnight root-zone recharge from wet afternoon soils ensures plants are optimally hydrated for next-day photosynthesis.',pre_monsoon:'Strong. Even a modest increase in afternoon soil moisture can prevent overnight soil moisture depletion and reduce plant stress.'}},
+    {src:'SMAP_PM',tgt:'NDVI',seasons:['post_monsoon','winter'],dir:+1,w:.25,
+     law:"Fick's Law of Diffusion (cold-season suppression)",
+     why:"In cold seasons, low temperatures dominate over soil moisture as the control on stomatal aperture and CO₂ diffusion. Even with adequate afternoon soil moisture, cold nights suppress the overnight root-zone recharge benefit for next-day photosynthesis.",
+     notes:{post_monsoon:'Weak. Temperature controls senescence more strongly than soil moisture in this transition season.',winter:"Very weak. Dormant vegetation cannot respond to soil moisture signals; Fick's Law CO₂ diffusion pathway is thermally closed."}},
+    // ── SMAP_PM → GPM ───────────────────────────────────────
+    {src:'SMAP_PM',tgt:'GPM',seasons:['monsoon','pre_monsoon'],dir:+1,w:.55,
+     law:'Budyko Framework (afternoon convective trigger)',
+     why:'Per Budyko Framework, high afternoon soil moisture maximises the ET fraction of the energy balance, pumping water vapour into the afternoon boundary layer when convective instability is at its daily peak. This afternoon moisture flux is especially effective at triggering convective storms — positive soil-moisture–rainfall feedback.',
+     notes:{monsoon:'Moderate. Afternoon boundary-layer moistening from wet soils can help sustain and intensify monsoon convection.',pre_monsoon:'Moderate. Afternoon is the peak time for pre-monsoon thunderstorms; wet soils provide the moisture trigger.'}},
+    {src:'SMAP_PM',tgt:'GPM',seasons:['post_monsoon','winter'],dir:+1,w:.20,
+     law:'Budyko Framework (suppressed recycling)',
+     why:'Post-monsoon and winter precipitation is dominated by large-scale synoptic systems. The Budyko moisture recycling feedback is suppressed as temperatures drop and ET rates fall. Afternoon soil moisture has minimal leverage on these large-scale rainfall events.',
+     notes:{post_monsoon:'Very weak. Synoptic circulation dominates; local afternoon ET recycling is minimal.',winter:'Very weak. Near-zero ET in winter means afternoon soil moisture adds negligible water vapour to the atmosphere.'}},
+    // ── SMAP_PM → SMAP_AM ───────────────────────────────────
+    {src:'SMAP_PM',tgt:'SMAP_AM',seasons:['monsoon','pre_monsoon','post_monsoon','winter'],dir:+1,w:.75,
+     law:"Darcy's Law (overnight redistribution)",
+     why:"Darcy's Law governs overnight soil water redistribution and deep drainage. Afternoon soil moisture (SMAP_PM) sets the hydraulic gradient that drives overnight capillary and gravity drainage. At monthly scale, higher SMAP_PM reliably predicts higher SMAP_AM the following morning.",
+     notes:{monsoon:'Strong. Active overnight root uptake and gravity drainage still leave morning soil moisture tightly correlated with afternoon state.',pre_monsoon:"Moderate. High overnight ET rates in warm pre-monsoon nights can partially decouple SMAP_PM from next morning's SMAP_AM.",post_monsoon:"Strong. Low overnight ET means SMAP_AM closely tracks the previous afternoon's SMAP_PM.",winter:'Strong. Near-zero overnight ET means SMAP_AM \u2248 SMAP_PM; overnight redistribution changes moisture very little.'}}
+  ];
+
+  const SEASON_CTX={
+    monsoon:{label:'Monsoon (Jun–Sep)',emoji:'🌧️',color:'#35C9D0',
+     summary:'Peak rainfall season. Vegetation is actively growing — NDVI is at its annual high. Water-driven links (rain→greenness, rain→cooling) are at maximum strength.'},
+    pre_monsoon:{label:'Pre-monsoon (Mar–May)',emoji:'🔥',color:'#EF6461',
+     summary:'Hot and dry. Vegetation is under heat and water stress — NDVI near its annual low. Heat-stress links are strongest here. Even moderate rainfall brings a strong cooling and greenness response.'},
+    post_monsoon:{label:'Post-monsoon (Oct–Nov)',emoji:'🍂',color:'#E9A34B',
+     summary:'Transition season. Soils still have residual moisture; vegetation starts senescing. Temperature is falling. The story shifts from water-control to temperature-control of vegetation.'},
+    winter:{label:'Winter (Dec–Feb)',emoji:'❄️',color:'#6C8EE6',
+     summary:'Cold and dry. Vegetation is dormant. Temperature is the primary control on greenness. Water-driven links (rain→greenness) are very weak. Western disturbance snowfall affects high-altitude albedo.'}
+  };
+
+  function getSeason(month){
+    if(month>=6&&month<=9)return'monsoon';
+    if(month>=10&&month<=11)return'post_monsoon';
+    if(month===12||month<=2)return'winter';
+    return'pre_monsoon';
+  }
+
+  function renderPhysicsCheck(src,tgt,sourceMonth,shockZ,modelShiftZ){
+    const season=getSeason(sourceMonth);
+    const ctx=SEASON_CTX[season];
+    const srcDir=shockZ>=0?+1:-1;
+    const matching=PHYS_RULES.filter(r=>r.src===src&&r.tgt===tgt&&r.seasons.includes(season));
+
+    // Season banner
+    const banner=`<div style="background:rgba(15,26,46,0.6);border-left:4px solid ${ctx.color};border-radius:6px;padding:10px 14px;margin:14px 0 10px"><span style="font-size:1rem">${ctx.emoji}</span> <strong style="color:${ctx.color}">${esc(ctx.label)}</strong><div style="font-size:0.76rem;color:#AAB8CC;margin-top:4px">${esc(ctx.summary)}</div></div>`;
+
+    if(!matching.length){
+      return banner+`<div style="background:rgba(15,26,46,0.5);border:1px solid #293846;border-radius:8px;padding:12px 14px;margin-bottom:12px"><span style="font-size:0.72rem;color:#6B7B91;letter-spacing:.06em">PHYSICS VERDICT</span><div style="color:#6B7B91;margin-top:4px;font-size:0.82rem">No physics rule registered for <strong>${esc(src)} → ${esc(tgt)}</strong> in ${esc(ctx.label)}. The model output may still be valid — it cannot be cross-checked here.</div></div>`;
+    }
+
+    const primary=matching.reduce((a,b)=>b.w>a.w?b:a);
+    const avgW=matching.reduce((s,r)=>s+r.w,0)/matching.length;
+    const physExpected=primary.dir*srcDir;
+    const modelDir=modelShiftZ>0.005?+1:modelShiftZ<-0.005?-1:0;
+
+    let alignment,label,color,caveat;
+    if(modelDir===0){
+      alignment='neutral';label='Near-zero shift — inconclusive 🔵';color='#35C9D0';
+      caveat=`The model output is near zero. The physics strength for this season is ${Math.round(avgW*100)}%, which may simply be low enough that the VAR finds no detectable signal.`;
+    } else if(modelDir===physExpected){
+      if(avgW>=.75){label='High confidence ✅';color='#31C48D';}
+      else if(avgW>=.50){label='Moderate confidence 🟡';color='#F5D842';}
+      else{label='Low confidence ⚠️';color='#E9A34B';}
+      alignment='aligned';
+      caveat=`The model's direction matches '${primary.law}'. This does not prove causation — it means the response is consistent with a known physical mechanism for this season.`;
+    } else {
+      alignment='misaligned';label='Physics mismatch ❌';color='#EF6461';
+      caveat=`The model predicts the target moves opposite to what '${primary.law}' would suggest for ${ctx.label}. Possible reasons: another signal in the VAR is dominating, the 10-year regional average smooths out the mechanism, or the lag depth does not match the physical timescale. Treat this result with caution.`;
+    }
+
+    const physDirText=physExpected===+1?'↑ should rise':physExpected===-1?'↓ should fall':'—';
+    const modelDirText=modelDir===+1?'↑ rose':modelDir===-1?'↓ fell':'→ near zero';
+    const seasonNote=primary.notes?.[season]||'';
+
+    const rulesHtml=matching.length>1?`<details style="margin-top:10px"><summary style="font-size:0.75rem;color:#AAB8CC;cursor:pointer">All matching rules (${matching.length})</summary>${matching.map(r=>{const rDir=r.dir*srcDir,rAlign=modelDir===rDir&&modelDir!==0?'✅':modelDir===0?'🔵':'❌';return `<div style="padding:8px 0;border-top:1px solid rgba(107,123,145,0.3);font-size:0.75rem;color:#AAB8CC"><strong>${rAlign} ${esc(r.law)}</strong> — ${Math.round(r.w*100)}% strength<br><span style="color:#6B7B91">${esc(r.explanation||r.why)}</span>${r.notes?.[season]?`<br><em style="color:#6B7B91">${esc(r.notes[season])}</em>`:''}</div>`;}).join('')}</details>`:'';
+
+    return banner+`<div style="background:rgba(15,26,46,0.6);border:1.5px solid ${color};border-radius:10px;padding:14px 16px;margin-bottom:12px"><div style="font-size:0.68rem;color:#6B7B91;letter-spacing:.06em;margin-bottom:6px">🧪 PHYSICS CONFIDENCE CHECK</div><div style="display:grid;grid-template-columns:1fr 1.6fr;gap:14px;align-items:start"><div><div style="font-size:1.05rem;font-weight:800;color:${color}">${label}</div><div style="font-size:0.75rem;color:#6B7B91;margin-top:6px">Law: <strong style="color:#AAB8CC">${esc(primary.law)}</strong></div><div style="font-size:0.75rem;color:#6B7B91;margin-top:4px">Physics strength: <strong style="color:#F1F5FC">${Math.round(avgW*100)}%</strong></div><div style="font-size:0.75rem;color:#AAB8CC;margin-top:8px;line-height:1.8">Physics expects: <strong>${physDirText}</strong><br>Model output: <strong>${modelDirText}</strong> (${modelShiftZ>=0?'+':''}${modelShiftZ.toFixed(3)} SD)</div></div><div><div style="background:rgba(15,26,46,0.5);border-radius:7px;padding:11px 13px;font-size:0.78rem;color:#D3DCE8">${esc(primary.why)}${seasonNote?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(107,123,145,0.3);font-size:0.74rem;color:#AAB8CC"><strong>This season:</strong> ${esc(seasonNote)}</div>`:''}</div><div style="margin-top:8px;padding:9px 12px;border-left:3px solid ${alignment==='misaligned'?'#EF6461':'#6B7B91'};border-radius:4px;font-size:0.73rem;color:#AAB8CC">${esc(caveat)}</div>${rulesHtml}</div></div></div>`;
+  }
   function renderGranger(lag){const keys=DATA.dynamics.keys,links=DATA.dynamics.models[String(lag)].links,lookup=new Map(links.map(x=>[`${x.source}|${x.target}`,x])),good=links.filter(x=>x.q_value<=.10);$('predict-granger-table').innerHTML=`<table class="pred-table"><thead><tr><th>Earlier signal ↓ / Target →</th>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${keys.map((s,i)=>`<tr><th>${esc(s)}</th>${keys.map((t,j)=>{if(i===j)return '<td>—</td>';const row=lookup.get(`${s}|${t}`);return `<td title="Adjusted q ${row?.q_value?.toPrecision(3)||'—'}" class="${row?.q_value<=.1?'pred-positive':''}">${row?row.q_value.toFixed(2)+(row.q_value<=.1?' ✓':''):'—'}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;$('predict-granger-summary').innerHTML=`<h3>Exploratory evidence guide</h3><h2>${good.length} / ${links.length} links pass q ≤ 0.10</h2>${good.length?`<ul>${good.slice(0,6).map(x=>`<li><b>${esc(META[x.source].label)} → ${esc(META[x.target].label)}</b><br>Adjusted q = ${x.q_value.toPrecision(3)}</li>`).join('')}</ul>`:'<p>No directed pair passed q ≤ 0.10 after correction. The scenario tool can still explore model responses, but the record gives limited evidence for a specific lead link.'}<p class="pred-muted">Conditional Granger screen with Benjamini–Hochberg correction. Links describe predictive lead-lag evidence, not physical causation.</p>`;}
   function makeScenarioContext(){const dyn=DATA.dynamics,lag=Number($('predict-lag').value),source=$('predict-source').value,target=$('predict-target').value,shock=Number($('predict-shock').value),lead=Number($('predict-lead').value)||1,h=Number($('predict-horizon').value),keys=dyn.keys,si=keys.indexOf(source),ti=keys.indexOf(target),dates=currentForecasts().find(x=>x[0]===target)[1].forecastDates.slice(0,h),base=varForecastVAR(lag,h),scenario=varForecastVAR(lag,h,{index:si,z:shock}),mean=k=>Number(dyn.seasonalMeans[Number(dates[0].slice(5,7))]?.[k]||0),scale=k=>Number(dyn.scales[k]||1),targetMean=i=>Number(dyn.seasonalMeans[Number(dates[i].slice(5,7))]?.[target]||0),baseline=base.map((r,i)=>targetMean(i)+r[ti]*scale(target)),changed=scenario.map((r,i)=>targetMean(i)+r[ti]*scale(target)),ev=DATA.dynamics.models[String(lag)].links.find(x=>x.source===source&&x.target===target),sat={LST:'NASA MODIS land-surface temperature',NDVI:'NASA MODIS vegetation greenness (NDVI)',SMAP_AM:'NASA SMAP morning soil moisture',SMAP_PM:'NASA SMAP evening soil moisture',GPM:'NASA GPM precipitation'};return {source_signal:META[source].label,target_signal:META[target].label,source_satellite_product:sat[source],target_satellite_product:sat[target],region:'Uttarakhand, India',historical_record_ends:'September 2025',source_month:fullMonth(dates[0]),target_month:fullMonth(dates[lead-1]),source_usual_seasonal_value:mean(source),source_scenario_value:mean(source)+shock*scale(source),source_unit:META[source].unit,source_departure_from_usual_sd:shock,target_baseline_value:baseline[lead-1],target_scenario_value:changed[lead-1],target_scenario_minus_baseline:changed[lead-1]-baseline[lead-1],target_unit:META[target].unit,response_after_months:lead,lag_depth_months:lag,complete_months_used:dyn.zHistory.length,granger_evidence_for_this_direction:ev?{adjusted_q_value:ev.q_value,passes_q_0_10_guide:ev.q_value<=.1}:null,target_baseline_path:baseline.slice(0,lead),target_scenario_path:changed.slice(0,lead),forecast_months:dates.slice(0,lead).map(fullMonth)};}
   async function explainScenario(){const requestVersion=aiVersion,button=$('predict-ai-explain'),out=$('predict-ai-explanation'),context=makeScenarioContext();button.disabled=true;out.textContent='Llama is interpreting the selected scenario…';try{const prompt=`Explain this what-if scenario to a general audience in very clear, easy English. Sound natural and helpful, not like a scientific report.\n\nGive a useful explanation, not just a restatement of the numbers. In 3 short sections, explain:\n1. What the NASA data and model say: name the satellite products, separate observed history through ${context.historical_record_ends} from later modelled values, and compare the target estimate with its baseline. Say whether the difference is small or meaningful.\n2. Why it could happen: give one or two scientifically plausible Earth-science mechanisms for Uttarakhand, clearly marked as possibilities that this model did not test or prove.\n3. What to watch or do: one realistic conditional effect and proportionate practical precaution. For small or uncertain change, recommend monitoring rather than alarm or costly action.\n\nUse simple words and short sentences. Briefly state the strength of historical lead-link evidence from the adjusted q value. Never say the source caused the target. State once that this is a model scenario, not a guaranteed outcome. Keep the answer under 140 words. Do not add intro fluff. Dates after the data record ends are model dates, not a current forecast.\n\nScenario results (JSON):\n${JSON.stringify(context,null,2)}`;const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer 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','Content-Type':'application/json'},body:JSON.stringify({model:'meta-llama/llama-3.3-70b-instruct',messages:[{role:'system',content:'Use plain, easy English. Give plausible scientific reasoning when asked, but clearly separate general possibilities from findings actually measured by the model. Keep advice proportionate.'},{role:'user',content:prompt}],max_tokens:500,temperature:.15})}),body=await res.json();if(!res.ok)throw new Error(body?.error?.message||`OpenRouter request failed (${res.status})`);const answer=body?.choices?.[0]?.message?.content?.trim();if(!answer)throw new Error('Llama returned an empty explanation.');if(requestVersion===aiVersion)out.textContent=answer;}catch(err){if(requestVersion===aiVersion)out.textContent=`AI explanation unavailable: ${err.message}. If the browser reports a CORS or network error, open the page through an HTTP origin.`;}finally{if(requestVersion===aiVersion)button.disabled=false;}}

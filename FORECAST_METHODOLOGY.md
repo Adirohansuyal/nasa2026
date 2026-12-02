@@ -410,6 +410,311 @@ This feature improves interpretability by showing historical environmental situa
 
 ---
 
+# Physics-Fused Lagged Earth-System Links — What Can Lead What?
+
+> **A Ridge-Regularized Vector Autoregression coupled with a Physics Confidence Engine to explore causal lead-lag associations among NASA satellite signals over Uttarakhand, India.**
+
+<p align="center">
+  <img src="images/Screenshot 2026-12-02 at 10.29.00AM.png" alt="Lagged Earth-System Links — What-If Scenario Interface" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="images/Screenshot 2026-12-02 at 10.29.57AM.png" alt="Physics Confidence Check — Penman–Monteith Equation" width="100%"/>
+</p>
+
+---
+
+## 1. Overview and Motivation
+
+A central challenge in Earth-system science is not simply *what* is changing, but *what is driving what* — and *how far in the future* does one variable's departure propagate into another. Classical univariate forecasting frameworks cannot answer this question because they treat each signal in isolation.
+
+EARTHPULSE-X addresses this through a **physics-fused multivariable what-if laboratory** that couples two distinct scientific layers:
+
+1. **Statistical Layer** — A Ridge-regularized Vector Autoregression (VAR) model that learns the joint temporal dynamics of five NASA satellite-derived signals simultaneously and allows the user to inject a manual departure into one signal and observe the downstream response in any other signal at a chosen lag.
+
+2. **Physics Confidence Engine** — A rule library of ten canonical Earth-science laws (Penman–Monteith, Clausius–Clapeyron, Arrhenius, Darcy's Law, etc.) that evaluates whether the model's output direction is *consistent* with known physical mechanisms for the active signal pair and calendar season. This layer does not modify the model — it cross-examines it.
+
+The combination ensures that every model output is immediately contextualized: not merely "the model predicts a −0.053 SD shift," but "the model predicts a cooling, and the **Penman–Monteith Equation** independently expects cooling in this season — **High Confidence ✅**."
+
+---
+
+## 2. The Five NASA Satellite Signals
+
+| Key | Full Name | Source | Physical Role |
+|-----|-----------|--------|---------------|
+| **LST** | Land Surface Temperature | NASA MODIS | Radiative energy balance; heat stress indicator |
+| **NDVI** | Normalized Difference Vegetation Index | NASA MODIS | Photosynthetic activity; green biomass proxy |
+| **SMAP_AM** | Morning Soil Moisture | NASA SMAP | Pre-sunrise volumetric water content |
+| **SMAP_PM** | Afternoon Soil Moisture | NASA SMAP | Post-daytime-ET volumetric water content |
+| **GPM** | Precipitation | NASA GPM | Water input to the land surface |
+
+All signals are preprocessed as **monthly district-mean composites** over Uttarakhand, India, spanning **126 months (October 2015 – September 2025)**.
+
+---
+
+## 3. Data Preprocessing — Seasonal Anomaly Standardization
+
+Before the VAR model is fitted, each signal is transformed into a **seasonally detrended Z-score**:
+
+$$\boxed{Z_{v,t} = \frac{X_{v,t} - \mu_{v,m(t)}}{\sigma_{v,m(t)}}}$$
+
+Where:
+- $X_{v,t}$ is the observed value of variable $v$ at time $t$
+- $\mu_{v,m(t)}$ is the long-run monthly mean for calendar month $m(t)$ (e.g., the average of all Octobers)
+- $\sigma_{v,m(t)}$ is the corresponding monthly standard deviation
+- $Z_{v,t}$ is the resulting standardized anomaly
+
+This removes the dominant seasonal cycle so that the VAR operates on *departures from normal* rather than raw magnitudes — making all five signals dimensionally comparable and removing the most obvious source of spurious correlation.
+
+---
+
+## 4. Statistical Layer — Ridge-Regularized VAR(p)
+
+### 4.1 Model Structure
+
+A **Vector Autoregression of order $p$** jointly models all five signals:
+
+$$\boxed{Z(t) = A_1\,Z(t-1) + A_2\,Z(t-2) + \cdots + A_p\,Z(t-p) + \mathbf{c} + \boldsymbol{\varepsilon}(t)}$$
+
+Where:
+- $Z(t) \in \mathbb{R}^5$ is the vector of standardized anomalies at time $t$
+- $A_k \in \mathbb{R}^{5 \times 5}$ is the coefficient matrix at lag $k$
+- $\mathbf{c}$ is a constant intercept vector
+- $\boldsymbol{\varepsilon}(t)$ is a zero-mean error vector
+
+This means that the past state of *all* five signals simultaneously predicts the future state of *each* signal — capturing cross-variable dependencies that a univariate model would miss entirely.
+
+### 4.2 Ridge Regularization
+
+With $p = 3$ lags, the full coefficient stack contains $5 \times 5 \times 3 = 75$ free parameters estimated from 126 observations. Without regularization, coefficient estimates would be unstable. Ridge regression ($\alpha = 1.0$) constrains the solution:
+
+$$\boxed{\min_{\{A_k\}} \sum_{t} \left\lVert Z(t) - \sum_{k=1}^{p} A_k Z(t-k) \right\rVert^2 + \alpha \sum_{k,i,j} A_{k,ij}^2}$$
+
+The L2 penalty shrinks large coefficients, reducing overfitting while preserving all predictors in the model.
+
+### 4.3 Scenario Comparison — Counterfactual Intervention
+
+To answer "what happens to signal B if signal A is set to +1 SD?", two parallel forecast paths are generated:
+
+```
+# Baseline: model runs freely from the last observed state
+baseline_path = forecast_var(model, z_history, steps = horizon)
+
+# What-if: source signal is forcibly fixed to +shock_z SD at step 0
+scenario_path = forecast_var(model, z_history, steps = horizon,
+                             intervention = (step=0, signal=source_index, z=shock_z))
+```
+
+The **target shift** is the difference between both paths at the user-chosen lead time:
+
+$$\boxed{\Delta Z_{\text{target}} = Z_{\text{scenario}}[lead,\,target] - Z_{\text{baseline}}[lead,\,target]}$$
+
+This is a **counterfactual impulse response** — it asks not "what will the future be?" but "how much does the future *change* when one input is perturbed?"
+
+---
+
+## 5. Physics Confidence Engine — Law Library
+
+### 5.1 Motivation
+
+A purely statistical result such as "precipitation → LST shift = −0.053 SD" is difficult to interpret without physical context. The Physics Confidence Engine resolves this by maintaining a curated library of **36 physics rules** spanning **all 20 directed signal pairs** across four calendar seasons (monsoon, pre-monsoon, post-monsoon, winter).
+
+Each rule encodes:
+- The **canonical physical law** governing the relationship (not a descriptive phrase)
+- The **expected response direction** (+1 or −1) under a positive source perturbation
+- A **base weight** (0–1) representing the law's expected strength in the given season
+- A **plain-language explanation** of the physical mechanism
+- A **season-specific note** explaining why strength varies by season
+
+### 5.2 The Physics Law Library
+
+<p align="center">
+  <img src="images/laws_diagram.png" alt="Physics Law Library — All 20 Signal Pair Mappings" width="100%"/>
+</p>
+
+The complete rule set covers all 20 directed pairs among the five signals. Each pair is governed by a named law drawn from established Earth-system physics:
+
+| Source → Target | Governing Law |
+|----------------|---------------|
+| GPM → NDVI | **Liebig's Law of the Minimum** |
+| GPM → LST | **Penman–Monteith Equation** · **Stefan–Boltzmann Law** |
+| GPM → SMAP_AM | **Darcy's Law** |
+| GPM → SMAP_PM | **Darcy's Law** (afternoon drainage) |
+| LST → NDVI | **Arrhenius Law** (heat stress / photosynthesis optimum / frost threshold) |
+| LST → GPM | **Clausius–Clapeyron Relation** |
+| LST → SMAP_AM | **Stefan–Boltzmann Law** (radiative drying / freeze–thaw) |
+| LST → SMAP_PM | **Stefan–Boltzmann Law** (peak daytime ET) |
+| NDVI → LST | **Bowen Ratio Law** |
+| NDVI → GPM | **Dalton's Law of Evaporation** |
+| NDVI → SMAP_AM | **Richards' Equation** (root water uptake) |
+| NDVI → SMAP_PM | **Richards' Equation** (daytime transpiration) |
+| SMAP_AM → LST | **Penman–Monteith Equation** (soil evaporation) |
+| SMAP_AM → NDVI | **Fick's Law of Diffusion** (CO₂ assimilation) |
+| SMAP_AM → GPM | **Budyko Framework** (moisture recycling) |
+| SMAP_AM → SMAP_PM | **Darcy's Law** (diurnal drainage) |
+| SMAP_PM → LST | **Penman–Monteith Equation** (nocturnal soil heat flux) |
+| SMAP_PM → NDVI | **Fick's Law of Diffusion** (overnight recharge) |
+| SMAP_PM → GPM | **Budyko Framework** (afternoon convective trigger) |
+| SMAP_PM → SMAP_AM | **Darcy's Law** (overnight redistribution) |
+
+### 5.3 Seasonal Modulation
+
+The active law and its strength vary by season because Uttarakhand's hydrological and ecological regime shifts fundamentally across the annual cycle:
+
+| Season | Months | Dominant Physical Regime |
+|--------|--------|--------------------------|
+| **Monsoon** | Jun–Sep | Water-limited → energy balance controlled by latent heat; Penman–Monteith, Darcy, Liebig at peak strength |
+| **Pre-monsoon** | Mar–May | Heat-stress dominated; Arrhenius enzyme denaturation, Clausius–Clapeyron convective triggers most active |
+| **Post-monsoon** | Oct–Nov | Transition — residual moisture, falling temperatures; Bowen Ratio and Richards' Equation moderating |
+| **Winter** | Dec–Feb | Temperature-limited dormancy; Stefan–Boltzmann freeze–thaw, Darcy overnight redistribution; most water-driven links suppressed |
+
+### 5.4 Physics Confidence Scoring Algorithm
+
+For each scenario evaluation, the engine:
+
+1. **Identifies the calendar season** from the source signal's date.
+2. **Retrieves all matching rules** for the (source, target, season) triple.
+3. **Selects the primary rule** — the one with the highest base weight.
+4. **Computes the physics-expected direction**:
+
+$$\boxed{d_{\text{physics}} = \text{rule.expected\_direction} \times \text{sign}(\Delta Z_{\text{source}})}$$
+
+5. **Determines the model's output direction**:
+
+$$d_{\text{model}} = \begin{cases} +1 & \text{if } \Delta Z_{\text{target}} > +0.005 \\ -1 & \text{if } \Delta Z_{\text{target}} < -0.005 \\ 0 & \text{otherwise (near-zero)} \end{cases}$$
+
+6. **Computes the combined physics weight** as the average across all matching rules:
+
+$$\bar{w} = \frac{1}{|R|}\sum_{r \in R} w_r$$
+
+7. **Assigns the confidence verdict**:
+
+| Alignment | Combined Weight | Verdict |
+|-----------|----------------|---------|
+| Aligned | $\bar{w} \geq 0.75$ | **High confidence ✅** |
+| Aligned | $0.50 \leq \bar{w} < 0.75$ | **Moderate confidence 🟡** |
+| Aligned | $\bar{w} < 0.50$ | **Low confidence ⚠️** |
+| Near-zero shift | — | **Inconclusive 🔵** |
+| Misaligned | — | **Physics mismatch ❌** |
+| No rule registered | — | *No physics rule for this pair* |
+
+---
+
+## 6. Granger Causality Screen
+
+In addition to the scenario comparison, the system runs a **conditional Granger causality screen** across all 20 directed pairs at the selected lag depth.
+
+### 6.1 Principle
+
+For each (source → target) pair, Granger causality tests whether the past values of the source signal add statistically significant predictive power for the target, *beyond* what the target's own history already explains:
+
+$$\boxed{F = \frac{(RSS_R - RSS_F)/q}{RSS_F / (n - k)}}$$
+
+Where:
+- $RSS_R$ is the residual sum of squares of the **restricted** model (target's own history only)
+- $RSS_F$ is the residual sum of squares of the **full** model (target's history + source's history)
+- $q$ is the number of additional parameters introduced
+- $n - k$ is the degrees of freedom of the full model
+
+### 6.2 Multiple Testing Correction
+
+Because 20 pairs are tested simultaneously, raw p-values are adjusted using the **Benjamini-Hochberg False Discovery Rate (FDR)** procedure. Only pairs with an adjusted q-value ≤ 0.10 are highlighted as carrying exploratory lead-lag evidence.
+
+> **Important:** A passing Granger test indicates *predictive* association — that one signal's past helps forecast another's future. It does not establish physical causation.
+
+---
+
+## 7. End-to-End Walkthrough — Reading the Screenshots
+
+### Screenshot 1 — The Scenario Interface
+
+The interface shows the following configuration:
+
+| Setting | Value | Meaning |
+|---------|-------|---------|
+| Look-back depth | 3 months | VAR model uses the past 3 months as its memory |
+| Set a signal | Precipitation (GPM) | The variable being manually perturbed |
+| See response in | Land Surface Temperature (LST) | The variable whose response is observed |
+| Source vs usual (SD) | +1.00 SD | Precipitation is set to 120.707 mm/month — one standard deviation above its usual October level |
+| Check target after | 2 months | The model is asked how LST responds two months later |
+
+**What the model reports:**
+- LST in November 2025 reads **287.9331 K**
+- This is **−0.0767 SD below the VAR baseline** — the what-if scenario produces a slight cooling
+
+**The chart** shows three overlapping lines:
+- *Faint grey line* — the observed satellite history (Oct 2023 – Sep 2025)
+- *Dashed line* — the baseline forecast with no intervention
+- *Solid teal line* — the what-if path with precipitation set to +1 SD
+
+The two forecast lines diverge after the injection point, with the what-if path running slightly cooler than baseline — the visual representation of the −0.0767 SD shift.
+
+---
+
+### Screenshot 2 — The Physics Confidence Check
+
+After the model produces its numerical output, the Physics Confidence Engine evaluates it automatically.
+
+**Step 1 — Season identified:** October falls in **Post-monsoon (Oct–Nov)**.
+
+> *"Transition season. Soils still have residual moisture; vegetation starts senescing. Temperature is falling. The story shifts from water-control to temperature-control of vegetation."*
+
+**Step 2 — Matching rule retrieved:** For the pair **GPM → LST** in **post-monsoon**, the governing law is the **Penman–Monteith Equation**:
+
+> *"Rain increases soil moisture, which drives latent heat flux. Energy that would otherwise heat the surface is consumed by evaporation — more rain → higher ET → cooler land surface."*
+
+The base weight for this rule in post-monsoon is **0.75** — moderate, because soils are still moist from monsoon and additional rain reinforces cooling but with diminishing returns.
+
+**Step 3 — Direction comparison:**
+
+| | Direction |
+|--|--|
+| Physics expects | ↓ should fall (Penman–Monteith: more rain → more evaporation → cooler surface) |
+| Model output | ↓ fell (−0.053 SD) |
+
+Both agree: temperature should fall, and the model says it fell. ✅
+
+**Step 4 — Verdict assigned:**
+
+Since the directions align and the combined physics weight is **75%**, the engine returns:
+
+> **High confidence ✅**
+> *"The model's direction matches 'Penman–Monteith Equation'. This does not prove causation — it means the response is consistent with a known physical mechanism for this season."*
+
+---
+
+## 8. What This Section Does Not Claim
+
+This framework is an **exploratory hypothesis-generation tool**, not a causal inference engine. The following caveats apply:
+
+| Claim | Status |
+|-------|--------|
+| "The model found a statistical lead-lag pattern" | ✅ Valid — this is what VAR + Granger measures |
+| "The pattern is consistent with a known physical mechanism" | ✅ Valid — this is what the Physics Confidence Engine checks |
+| "Precipitation causally lowers LST" | ❌ Not established — correlation and physical consistency are necessary but not sufficient for causal proof |
+| "The same response will occur in future real events" | ❌ Not guaranteed — this is a 10-year regional model average, not a process-based simulation |
+
+The monthly temporal resolution also means that sub-monthly processes (flash flood cooling, day-of-storm effects) are averaged out and cannot be resolved by this model.
+
+---
+
+## 9. Methodology Summary
+
+| Component | Technique |
+|-----------|-----------|
+| Preprocessing | Seasonal mean removal + Z-score standardization (per calendar month) |
+| Core model | Ridge-regularized VAR(p), p ∈ {1, 2, 3} months |
+| Regularization | Ridge L2, α = 1.0 |
+| Scenario generation | Counterfactual impulse — baseline vs. perturbed path comparison |
+| Causal screen | Conditional Granger F-test with Benjamini-Hochberg FDR correction (q ≤ 0.10) |
+| Physics fusion | 36-rule library across 20 directed pairs × 4 seasons, governing 10 canonical Earth-science laws |
+| Confidence scoring | Direction alignment + seasonally weighted physics strength → 5-tier verdict |
+| Data | 126 months · Oct 2015 – Sep 2025 · Uttarakhand, India · 5 NASA signals |
+
+---
+
+---
+
 # Pixel Hotspots — Where Anomalies Cluster
 
 <p align="center">
