@@ -387,7 +387,7 @@ This feature improves interpretability by showing historical environmental situa
 ## 9. Complete Forecasting Pipeline
 
 <p align="center">
-  <img src="images/Earth-System Forecasting Workflow.png" alt="Earth-System Forecasting Workflow" width="100%"/>
+  <img src="images/Earth-System%20Forecasting%20Workflow.png" alt="Earth-System Forecasting Workflow" width="100%"/>
 </p>
 
 ---
@@ -415,11 +415,11 @@ This feature improves interpretability by showing historical environmental situa
 > **A Ridge-Regularized Vector Autoregression coupled with a Physics Confidence Engine to explore causal lead-lag associations among NASA satellite signals over Uttarakhand, India.**
 
 <p align="center">
-  <img src="images/Screenshot 2026-12-02 at 10.29.00AM.png" alt="Lagged Earth-System Links — What-If Scenario Interface" width="100%"/>
+  <img src="images/Screenshot%202026-12-02%20at%2010.29.00AM.png" alt="Lagged Earth-System Links — What-If Scenario Interface" width="100%"/>
 </p>
 
 <p align="center">
-  <img src="images/Screenshot 2026-12-02 at 10.29.57AM.png" alt="Physics Confidence Check — Penman–Monteith Equation" width="100%"/>
+  <img src="images/Screenshot%202026-12-02%20at%2010.29.57AM.png" alt="Physics Confidence Check — Penman–Monteith Equation" width="100%"/>
 </p>
 
 ---
@@ -840,7 +840,7 @@ The colored squares on the map represent actual satellite measurement cells, not
 ## Methodology Workflow
 
 <p align="center">
-  <img src="images/Pixel Hotspots_ DBSCAN Anomaly Workflow.png" alt="DBSCAN Pixel Hotspot Methodology Workflow" width="100%"/>
+  <img src="images/Pixel%20Hotspots_%20DBSCAN%20Anomaly%20Workflow.png" alt="DBSCAN Pixel Hotspot Methodology Workflow" width="100%"/>
 </p>
 
 ---
