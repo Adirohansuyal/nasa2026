@@ -850,11 +850,15 @@ After the model answers, the Physics Confidence Engine automatically asks: *does
 </tr>
 </table>
 
-Pixel Hotspots identifies locations on Uttarakhand's 9 km satellite grid that repeatedly, or during a specific month, show unusually high or low readings — and determines whether nearby anomalous cells form geographic clusters.
+This section identifies specific locations on Uttarakhand's satellite grid that repeatedly, or during a particular month, show unusually high or low readings — and determines whether nearby cells form meaningful geographic clusters.
 
-The example above uses **Vegetation Greenness (NDVI), "Higher than usual", Recurring Locations** mode. It finds **3 clusters across 32 cells**, with the largest cluster at Nainital spanning **1,622.9 km²**.
+In the screenshots:
+- The **Vegetation Greenness** signal is selected, with the **"Higher than usual"** direction.
+- **Recurring Locations** mode is selected (rather than a single month).
+- The result shows **3 clusters, 32 cells**, with the largest cluster containing **20 cells at Nainital (1,622.9 km²)**.
+- The map displays colored square patches — these represent actual **9 km satellite grid cells**.
 
-### 🔴 How it works: DBSCAN clustering
+### 🔴 How it works: DBSCAN clustering (Density-Based Spatial Clustering of Applications with Noise)
 
 Standard K-Means requires a fixed cluster count and always produces round shapes. Satellite anomaly patches can be elongated or irregular, so EARTHPULSE-X uses **DBSCAN** (Density-Based Spatial Clustering of Applications with Noise), which needs neither a preset count nor a shape assumption, and automatically discards isolated noise pixels.
 
