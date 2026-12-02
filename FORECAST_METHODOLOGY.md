@@ -605,73 +605,17 @@ Because 20 pairs are tested simultaneously, raw p-values are adjusted using the 
 
 ### Screenshot 1 — The Scenario Interface
 
-The interface shows the following configuration:
-
-| Setting | Value | Meaning |
-|---------|-------|---------|
-| Look-back depth | 3 months | VAR model uses the past 3 months as its memory |
-| Set a signal | Precipitation (GPM) | The variable being manually perturbed |
-| See response in | Land Surface Temperature (LST) | The variable whose response is observed |
-| Source vs usual (SD) | +1.00 SD | Precipitation is set to 120.707 mm/month — one standard deviation above its usual October level |
-| Check target after | 2 months | The model is asked how LST responds two months later |
-
-**What the model reports:**
-- LST in November 2025 reads **287.9331 K**
-- This is **−0.0767 SD below the VAR baseline** — the what-if scenario produces a slight cooling
-
-**The chart** shows three overlapping lines:
-- *Faint grey line* — the observed satellite history (Oct 2023 – Sep 2025)
-- *Dashed line* — the baseline forecast with no intervention
-- *Solid teal line* — the what-if path with precipitation set to +1 SD
-
-The two forecast lines diverge after the injection point, with the what-if path running slightly cooler than baseline — the visual representation of the −0.0767 SD shift.
+<p align="center">
+  <img src="images/Screenshot-2026-12-02-10.29.00AM.png" alt="Lagged Earth-System Links — What-If Scenario Interface" width="100%"/>
+</p>
 
 ---
 
 ### Screenshot 2 — The Physics Confidence Check
 
-After the model produces its numerical output, the Physics Confidence Engine evaluates it automatically.
-
-**Step 1 — Season identified:** October falls in **Post-monsoon (Oct–Nov)**.
-
-> *"Transition season. Soils still have residual moisture; vegetation starts senescing. Temperature is falling. The story shifts from water-control to temperature-control of vegetation."*
-
-**Step 2 — Matching rule retrieved:** For the pair **GPM → LST** in **post-monsoon**, the governing law is the **Penman–Monteith Equation**:
-
-> *"Rain increases soil moisture, which drives latent heat flux. Energy that would otherwise heat the surface is consumed by evaporation — more rain → higher ET → cooler land surface."*
-
-The base weight for this rule in post-monsoon is **0.75** — moderate, because soils are still moist from monsoon and additional rain reinforces cooling but with diminishing returns.
-
-**Step 3 — Direction comparison:**
-
-| | Direction |
-|--|--|
-| Physics expects | ↓ should fall (Penman–Monteith: more rain → more evaporation → cooler surface) |
-| Model output | ↓ fell (−0.053 SD) |
-
-Both agree: temperature should fall, and the model says it fell. ✅
-
-**Step 4 — Verdict assigned:**
-
-Since the directions align and the combined physics weight is **75%**, the engine returns:
-
-> **High confidence ✅**
-> *"The model's direction matches 'Penman–Monteith Equation'. This does not prove causation — it means the response is consistent with a known physical mechanism for this season."*
-
----
-
-## 8. What This Section Does Not Claim
-
-This framework is an **exploratory hypothesis-generation tool**, not a causal inference engine. The following caveats apply:
-
-| Claim | Status |
-|-------|--------|
-| "The model found a statistical lead-lag pattern" | ✅ Valid — this is what VAR + Granger measures |
-| "The pattern is consistent with a known physical mechanism" | ✅ Valid — this is what the Physics Confidence Engine checks |
-| "Precipitation causally lowers LST" | ❌ Not established — correlation and physical consistency are necessary but not sufficient for causal proof |
-| "The same response will occur in future real events" | ❌ Not guaranteed — this is a 10-year regional model average, not a process-based simulation |
-
-The monthly temporal resolution also means that sub-monthly processes (flash flood cooling, day-of-storm effects) are averaged out and cannot be resolved by this model.
+<p align="center">
+  <img src="images/Screenshot-2026-12-02-10.29.57AM.png" alt="Physics Confidence Check — Penman–Monteith Equation" width="100%"/>
+</p>
 
 ---
 
