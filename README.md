@@ -803,6 +803,28 @@ A conditional Granger F-test runs across all 20 directed pairs at the selected l
 
 > This framework is an **exploratory hypothesis-generation tool**. Statistical association + physical consistency together make a result worth investigating further; they do not constitute causal proof.
 
+#### 🔴 End-to-End Walkthrough — Reading the Screenshots
+
+**Screenshot 1 — The Scenario Interface**
+
+You're asking: *"Imagine rainfall was one standard deviation above its usual October level. What happens to land surface temperature two months later?"*
+
+- **Look-back depth (3 months)** — the model uses the past 3 months of satellite data as context before predicting.
+- **Set a signal: Precipitation (GPM)** — rainfall is the variable you are pushing.
+- **Source vs usual (+1.00 SD)** — roughly 20% above normal October rainfall.
+- **Check target after: 2 months** — you want the December response, not an immediate effect.
+
+The chart shows two lines diverging after the injection point: the dashed baseline (no change) and the solid teal what-if path. The what-if line dips slightly below baseline — more rain leads to a slightly cooler ground surface (−0.08 SD).
+
+**Screenshot 2 — The Physics Confidence Check**
+
+After the model answers, the Physics Confidence Engine automatically asks: *does this result make sense according to real Earth science?*
+
+- **Season: Post-monsoon (Oct–Nov)** — soils still hold monsoon moisture, so evaporation cooling is active.
+- **Governing law: Penman–Monteith** — more rain → more soil moisture → more evaporation → surface cools. Physics expects a temperature fall.
+- **Model says:** temperature fell (−0.053 SD). ✅ Both agree.
+- **Verdict: High Confidence** — the prediction is not just statistically plausible, it lines up with a known physical mechanism for this region and season.
+
 ---
 
 ### 8b. Pixel Hotspots — Where Anomalies Cluster
