@@ -532,30 +532,7 @@ Each rule encodes:
   <img src="images/laws_diagram.png" alt="Physics Law Library — All 20 Signal Pair Mappings" width="100%"/>
 </p>
 
-The complete rule set covers all 20 directed pairs among the five signals. Each pair is governed by a named law drawn from established Earth-system physics:
 
-| Source → Target | Governing Law |
-|----------------|---------------|
-| GPM → NDVI | **Liebig's Law of the Minimum** |
-| GPM → LST | **Penman–Monteith Equation** · **Stefan–Boltzmann Law** |
-| GPM → SMAP_AM | **Darcy's Law** |
-| GPM → SMAP_PM | **Darcy's Law** (afternoon drainage) |
-| LST → NDVI | **Arrhenius Law** (heat stress / photosynthesis optimum / frost threshold) |
-| LST → GPM | **Clausius–Clapeyron Relation** |
-| LST → SMAP_AM | **Stefan–Boltzmann Law** (radiative drying / freeze–thaw) |
-| LST → SMAP_PM | **Stefan–Boltzmann Law** (peak daytime ET) |
-| NDVI → LST | **Bowen Ratio Law** |
-| NDVI → GPM | **Dalton's Law of Evaporation** |
-| NDVI → SMAP_AM | **Richards' Equation** (root water uptake) |
-| NDVI → SMAP_PM | **Richards' Equation** (daytime transpiration) |
-| SMAP_AM → LST | **Penman–Monteith Equation** (soil evaporation) |
-| SMAP_AM → NDVI | **Fick's Law of Diffusion** (CO₂ assimilation) |
-| SMAP_AM → GPM | **Budyko Framework** (moisture recycling) |
-| SMAP_AM → SMAP_PM | **Darcy's Law** (diurnal drainage) |
-| SMAP_PM → LST | **Penman–Monteith Equation** (nocturnal soil heat flux) |
-| SMAP_PM → NDVI | **Fick's Law of Diffusion** (overnight recharge) |
-| SMAP_PM → GPM | **Budyko Framework** (afternoon convective trigger) |
-| SMAP_PM → SMAP_AM | **Darcy's Law** (overnight redistribution) |
 
 ### 5.3 Seasonal Modulation
 
