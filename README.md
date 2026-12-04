@@ -497,6 +497,22 @@ flowchart LR
 
 > All trends computed with Modified Mann-Kendall (Hamed & Rao 1998) + Benjamini–Hochberg FDR correction over 126 months of data.
 
+### 🔴 Start-Year Sensitivity of the LST Cooling Trend
+
+*Is the cooling an artifact of the April 2015 baseline (post-El Niño)? Recomputed, verified: it is not.*
+
+The study window opens in April 2015, months after the peak of the 2015–16 El Niño and the 2015 Uttarakhand drought, so a reasonable concern is that the LST cooling trend is anchored on an unusually warm first year. To test this, the regional (relaxed-quality) LST series was re-fitted with OLS and Sen's slope from four alternative full-year start points:
+
+| Start month | n | OLS slope | Sen's slope |
+|:---|:---:|:---:|:---:|
+| Apr 2015 (study window) | 126 | −0.190 K/yr | −0.172 K/yr |
+| Apr 2016 | 114 | −0.202 K/yr | −0.192 K/yr |
+| Apr 2017 | 102 | −0.166 K/yr | −0.164 K/yr |
+| Apr 2018 | 90 | −0.102 K/yr | −0.148 K/yr |
+| Apr 2019 | 78 | −0.183 K/yr | −0.222 K/yr |
+
+**Result: the cooling direction and approximate magnitude are robust to the start year.** Every alternative window keeps a negative LST slope in the −0.10 to −0.22 K/yr band. The trend is therefore not an artifact of the 2015 El Niño baseline, though its magnitude is period-dependent (weakest when the window drops the 2015–16 extremes, strongest from 2016 or 2019). The simultaneous NDVI greening (+0.00314/yr) is consistent with an evapotranspiration-driven local cooling mechanism (Penman–Monteith), which the Physics Confidence Engine grades as a High-confidence link. The cooling estimate is conditional on the 10-year study period and this processing pipeline; it is not a long-term climate projection.
+
 ### 🔴 District-Level Spatiotemporal Trend Detection and Statistical Assessment across Uttarakhand
 
 *Identifying environmental change patterns using SARIMA, Mann–Kendall, Sen’s slope, and FDR correction*
